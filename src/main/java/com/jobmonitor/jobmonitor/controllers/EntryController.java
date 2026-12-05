@@ -29,8 +29,7 @@ public class EntryController {
         return "getting invalid entries";
     }
 
-
-    @GetMapping("/customer/{customedId}")
+    @GetMapping("/customer/{customerId}")
         public String getSpecificJob(@PathVariable int customerId){
             return "getting entries with customer id: " + customerId;
         }
