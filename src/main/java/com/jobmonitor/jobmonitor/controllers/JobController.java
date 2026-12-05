@@ -1,6 +1,5 @@
-package com.jobmonitor.jobmonitor;
+package com.jobmonitor.jobmonitor.controllers;
 
-import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.web.bind.annotation.*;
@@ -8,11 +7,9 @@ import org.springframework.web.bind.annotation.*;
 @SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 @RestController
 @RequestMapping("/api/jobs")
-public class JobAPI {
+public class JobController {
 
-    public static void main(String[] args) {
-        SpringApplication.run(JobAPI.class, args);
-    }
+
 
 @RequestMapping("/**")
     public String catchAll(){
