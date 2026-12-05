@@ -2,25 +2,42 @@ package com.jobmonitor.jobmonitor;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
+import org.springframework.web.bind.annotation.*;
 
-@SpringBootApplication
+@SpringBootApplication(exclude = {DataSourceAutoConfiguration.class})
 @RestController
+@RequestMapping("/api/jobs")
 public class JobAPI {
 
     public static void main(String[] args) {
         SpringApplication.run(JobAPI.class, args);
     }
-@PostMapping("/test")
-    public String test(){
-        return "this is a test";
+
+@RequestMapping("/**")
+    public String catchAll(){
+        return "not a valid endpoint";
 }
 
-@GetMapping("/test")
-    public String getTest(){
-        return "this is our get test";
+@PostMapping
+    public String sendJob() {
+        return "creating job";
+    }
+
+@GetMapping
+    public String getJobs(){
+            return "getting jobs";
+    }
+
+@GetMapping("/{id}")
+    public String getSpecificJob(@PathVariable int id){
+        return "getting jobs with id: " + id;
 }
+
+@GetMapping("/{id}/stats")
+    public String getJobStats(@PathVariable int id){
+        return "getting job stats for job: " + id;
+}
+
 
 }
