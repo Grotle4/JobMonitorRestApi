@@ -13,8 +13,6 @@ public class ApiHandler {
 
     public static void main(String[] args) throws SQLException {
         SpringApplication.run(ApiHandler.class, args);
-        DbHandler db = new DbHandler();
-        Connection conn = db.loadDbConnection();
     }
 
 
