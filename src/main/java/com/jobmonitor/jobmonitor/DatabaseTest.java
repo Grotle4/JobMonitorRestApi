@@ -20,7 +20,6 @@ public class DatabaseTest implements CommandLineRunner {
         JobRecord job = new JobRecord();
 
         job.setStatus("PENDING");
-        job.setId(205);
         job.setTotalRecords(7000);
         job.setValidRecords(0);
         job.setRejectedRecords(0);

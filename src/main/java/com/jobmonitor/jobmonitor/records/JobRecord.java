@@ -1,8 +1,6 @@
 package com.jobmonitor.jobmonitor.records;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.Date;
 
@@ -11,6 +9,7 @@ import java.util.Date;
 public class JobRecord {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int jobId;
 
     private Date timeRan = new Date();

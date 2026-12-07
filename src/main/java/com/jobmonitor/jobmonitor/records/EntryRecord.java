@@ -1,9 +1,7 @@
 package com.jobmonitor.jobmonitor.records;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import java.util.Date;
 
@@ -11,8 +9,12 @@ import java.util.Date;
 @Table(name = "entries")
 public class EntryRecord {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int entryId;
-    private int jobId;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "job_id", nullable = false)
+    private JobRecord job;
 
     private Date processedAt;
     private String sourceFile;
@@ -36,7 +38,4 @@ public class EntryRecord {
 //        this.invalidEntries = rejected;
 //    }
 
-    public String getId() {
-        return String.valueOf(jobId);
-    }
 }
