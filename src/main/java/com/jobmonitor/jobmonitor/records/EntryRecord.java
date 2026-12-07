@@ -19,21 +19,17 @@ public class EntryRecord {
     private Date processedAt;
     private String sourceFile;
     private int customerId;
-    private int validity;
+    private boolean validity;
     private String rejectedReason;
 
-//    public void setStatus(String status) {
-//        this.status = status;
-//    }
-//
-//    public void setTotalRecords(int total) {
-//        this.totalEntries = total;
-//    }
-//
-//    public void setValidRecords(int valid) {
-//        this.validEntries = valid;
-//    }
-//
+    public void setJob(JobRecord job) {
+        this.job = job;
+    }
+
+    public void setCustomerId(int id) {
+        this.customerId = id;
+    }
+
 //    public void setRejectedRecords(int rejected) {
 //        this.invalidEntries = rejected;
 //    }

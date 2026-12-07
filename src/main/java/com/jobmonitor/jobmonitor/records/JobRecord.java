@@ -2,7 +2,10 @@ package com.jobmonitor.jobmonitor.records;
 
 import jakarta.persistence.*;
 
+import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Table(name = "jobs")
@@ -12,14 +15,17 @@ public class JobRecord {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int jobId;
 
-    private Date timeRan = new Date();
-    private Date timeCompleted = new Date();
+    private LocalTime timeRan;
+    private LocalTime timeCompleted;
     private String status;
     private int totalEntries;
     private int validEntries;
     private int invalidEntries;
     private int rejectedEntries;
     private int filesProcessed;
+
+    @OneToMany(mappedBy = "job")
+    private List<EntryRecord> entries = new ArrayList<>();
 
     public void setStatus(String status) {
         this.status = status;
@@ -44,4 +50,6 @@ public class JobRecord {
     public String getId() {
         return String.valueOf(jobId);
     }
+
+
 }

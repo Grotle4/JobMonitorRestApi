@@ -1,15 +1,10 @@
 package com.jobmonitor.jobmonitor.controllers;
 
-import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.jdbc.autoconfigure.DataSourceAutoConfiguration;
 import org.springframework.web.bind.annotation.*;
 
-@SpringBootApplication
 @RestController
 @RequestMapping("/api/jobs")
 public class JobController {
-
-
 
 @RequestMapping("/**")
     public String catchAll(){
