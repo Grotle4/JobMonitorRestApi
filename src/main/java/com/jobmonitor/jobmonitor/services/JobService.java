@@ -4,6 +4,9 @@ import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+import java.util.List;
+
 @Service
 public class JobService {
 
@@ -25,4 +28,9 @@ public class JobService {
         JobRecord savedJob = jobRepository.save(job);
     }
 
+
+    public List<JobRecord> findJobId(int jobId){
+        return Collections.singletonList(jobRepository.findByJobId(jobId)
+                .orElseThrow(() -> new RuntimeException("Job Id not found")));
+    }
 }
