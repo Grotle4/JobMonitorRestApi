@@ -1,6 +1,7 @@
 package com.jobmonitor.jobmonitor.records;
 
 import jakarta.persistence.*;
+import org.springframework.cglib.core.Local;
 
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -45,6 +46,10 @@ public class JobRecord {
 
     public void setId(int id) {
         this.jobId = id;
+    }
+
+    public void setTimeRan(LocalTime timeRan) {
+        this.timeRan = timeRan;
     }
 
     public String getId() {

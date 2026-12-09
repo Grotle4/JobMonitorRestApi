@@ -3,6 +3,8 @@ package com.jobmonitor.jobmonitor.records;
 
 import jakarta.persistence.*;
 
+import javax.print.DocFlavor;
+import java.time.LocalTime;
 import java.util.Date;
 
 @Entity
@@ -16,7 +18,7 @@ public class EntryRecord {
     @JoinColumn(name = "job_id", nullable = false)
     private JobRecord job;
 
-    private Date processedAt;
+    private LocalTime processedAt;
     private String sourceFile;
     private int customerId;
     private boolean validity;
@@ -30,8 +32,22 @@ public class EntryRecord {
         this.customerId = id;
     }
 
-//    public void setRejectedRecords(int rejected) {
-//        this.invalidEntries = rejected;
-//    }
+    public void setValidity(boolean validity){
+        this.validity = validity;
+    }
+
+    public void setRejectedReason(String rejectedReason){
+        this.rejectedReason = rejectedReason;
+    }
+
+    public void setProcessedAt(Date processedAt){
+        this.processedAt = processedAt;
+    }
+
+    public void setSourceFile(String sourceFile){
+        this.sourceFile = sourceFile;
+    }
+
+
 
 }
