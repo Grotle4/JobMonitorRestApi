@@ -40,7 +40,7 @@ public class EntryRecord {
         this.rejectedReason = rejectedReason;
     }
 
-    public void setProcessedAt(Date processedAt){
+    public void setProcessedAt(LocalTime processedAt){
         this.processedAt = processedAt;
     }
 
