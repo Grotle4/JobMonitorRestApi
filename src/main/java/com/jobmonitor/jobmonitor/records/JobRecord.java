@@ -28,8 +28,8 @@ public class JobRecord {
     @OneToMany(mappedBy = "job")
     private List<EntryRecord> entries = new ArrayList<>();
 
-    public void setStatus(String status) {
-        this.status = status;
+    public void setStatus(String stat) {
+        this.status = stat;
     }
 
     public void setTotalRecords(int total) {
@@ -52,8 +52,30 @@ public class JobRecord {
         this.timeRan = timeRan;
     }
 
-    public String getId() {
-        return String.valueOf(jobId);
+    public int getId() {
+        return jobId;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+    public LocalTime getTimeRan() {
+        return timeRan;
+    }
+    public LocalTime getTimeCompleted() {
+        return timeCompleted;
+    }
+    public int getTotalEntries() {
+        return totalEntries;
+    }
+    public int getValidEntries() {
+        return validEntries;
+    }
+    public int getInvalidEntries() {
+        return invalidEntries;
+    }
+    public int getRejectedEntries() {
+        return rejectedEntries;
     }
 
 

@@ -1,23 +1,35 @@
 package com.jobmonitor.jobmonitor.dtos;
 
-import java.time.Instant;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import org.springframework.cglib.core.Local;
 
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.Locale;
+
+
+@JsonPropertyOrder({
+        "jobId",
+        "status",
+        "timeStarted",
+        "timeCompleted",
+        "totalEntries",
+        "validEntries",
+        "invalidEntries",
+        "rejectedEntries",
+})
 public class JobResponse {
     private Integer jobId;
-    private String sourceFile;
     private String status;
     private int totalEntries;
     private int validEntries;
+    private int invalidEntries;
     private int rejectedEntries;
-    private Instant timeStarted;
-    private Instant timeCompleted;
+    private LocalTime timeStarted;
+    private LocalTime timeCompleted;
 
     public void setJobId(Integer jobId){
         this.jobId = jobId;
-    }
-
-    public void setSourceFile(String sourceFile){
-        this.sourceFile = sourceFile;
     }
 
     public void setStatus(String status){
@@ -29,21 +41,45 @@ public class JobResponse {
     public void setValidEntries(Integer validEntries){
         this.validEntries = validEntries;
     }
+    public void setInvalidEntries(Integer invalidEntries){
+        this.invalidEntries = invalidEntries;
+    }
     public void setRejectedEntries(Integer rejectedEntries){
         this.rejectedEntries = rejectedEntries;
     }
 
-    public void setTimeStarted(Instant timeStarted){
+    public void setTimeStarted(LocalTime timeStarted){
         this.timeStarted = timeStarted;
     }
 
-    public void setTimeCompleted(Instant timeCompleted){
+    public void setTimeCompleted(LocalTime timeCompleted){
         this.timeCompleted = timeCompleted;
     }
 
-
     public Integer getJobId(){
         return jobId;
+    }
+
+    public String getStatus(){
+        return status;
+    }
+    public Integer getTotalEntries(){
+        return totalEntries;
+    }
+    public Integer getValidEntries(){
+        return validEntries;
+    }
+    public Integer getInvalidEntries(){
+        return invalidEntries;
+    }
+    public Integer getRejectedEntries(){
+        return rejectedEntries;
+    }
+    public LocalTime getTimeStarted(){
+        return timeStarted;
+    }
+    public LocalTime getTimeCompleted(){
+        return timeCompleted;
     }
 
 

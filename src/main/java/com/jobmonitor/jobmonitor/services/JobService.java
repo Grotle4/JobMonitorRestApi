@@ -1,8 +1,11 @@
 package com.jobmonitor.jobmonitor.services;
 
+import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.function.EntityResponse;
 
 import java.util.Collections;
 import java.util.List;
@@ -19,6 +22,7 @@ public class JobService {
 
     public void createJob(){
         JobRecord job = new JobRecord();
+        System.out.print("This is running");
 
         job.setStatus("PENDING");
         job.setTotalRecords(7000);
@@ -29,8 +33,22 @@ public class JobService {
     }
 
 
-    public List<JobRecord> findJobId(int jobId){
-        return Collections.singletonList(jobRepository.findByJobId(jobId)
-                .orElseThrow(() -> new RuntimeException("Job Id not found")));
+    public JobResponse findJobId(int jobId){
+        JobRecord job = jobRepository.findByJobId(jobId)
+                .orElseThrow(() -> new RuntimeException("Job not found"));
+
+        JobResponse response = new JobResponse();
+
+        response.setJobId(job.getId());
+        response.setStatus(job.getStatus());
+        response.setTimeCompleted(job.getTimeCompleted());
+        response.setTimeStarted(job.getTimeRan());
+        response.setRejectedEntries(job.getRejectedEntries());
+        response.setValidEntries(job.getValidEntries());
+        response.setInvalidEntries(job.getInvalidEntries());
+        response.setTotalEntries(job.getTotalEntries());
+
+        return response;
     }
+
 }
