@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.function.EntityResponse;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -44,6 +45,27 @@ public class JobService {
         response.setTotalEntries(savedJob.getTotalEntries());
 
         return response;
+    }
+
+    public List<JobResponse> getAllJobs(){
+        List<JobRecord> jobs = jobRepository.findAll();
+        List<JobResponse> jobResponses = new ArrayList<>();
+        for(JobRecord job:jobs){
+            JobResponse response = new JobResponse();
+
+            response.setJobId(job.getId());
+            response.setStatus(job.getStatus());
+            response.setTimeCompleted(job.getTimeCompleted());
+            response.setTimeStarted(job.getTimeRan());
+            response.setRejectedEntries(job.getRejectedEntries());
+            response.setValidEntries(job.getValidEntries());
+            response.setInvalidEntries(job.getInvalidEntries());
+            response.setTotalEntries(job.getTotalEntries());
+
+            jobResponses.add(response);
+        }
+        return jobResponses;
+
     }
 
 
