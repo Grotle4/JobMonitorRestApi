@@ -4,8 +4,11 @@ import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
+import org.apache.coyote.Response;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.function.EntityResponse;
 
 import java.util.ArrayList;
@@ -71,7 +74,10 @@ public class JobService {
 
     public JobResponse findJobId(int jobId){
         JobRecord job = jobRepository.findByJobId(jobId)
-                .orElseThrow(() -> new RuntimeException("Job not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Job not found: " + jobId
+                ));
 
         JobResponse response = new JobResponse();
 
