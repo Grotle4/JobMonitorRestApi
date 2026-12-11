@@ -1,8 +1,10 @@
 package com.jobmonitor.jobmonitor.controllers;
 
+import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import com.jobmonitor.jobmonitor.services.JobService;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,8 +24,15 @@ public class JobController {
     }
 
     @PostMapping
-    public String sendJob() {
-        return "creating job";
+    public ResponseEntity<JobResponse> createJob(
+            @RequestBody JobRequest request){
+
+        JobResponse response = jobService.createJob(request);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(response);
+
     }
 
     @GetMapping

@@ -1,5 +1,6 @@
 package com.jobmonitor.jobmonitor.services;
 
+import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
@@ -20,7 +21,7 @@ public class JobService {
     }
 
 
-    public void createJob(){
+    public JobResponse createJob(JobRequest request){
         JobRecord job = new JobRecord();
         System.out.print("This is running");
 
@@ -30,6 +31,19 @@ public class JobService {
         job.setRejectedRecords(0);
 
         JobRecord savedJob = jobRepository.save(job);
+
+        JobResponse response = new JobResponse();
+
+        response.setJobId(savedJob.getId());
+        response.setStatus(savedJob.getStatus());
+        response.setTimeCompleted(savedJob.getTimeCompleted());
+        response.setTimeStarted(savedJob.getTimeRan());
+        response.setRejectedEntries(savedJob.getRejectedEntries());
+        response.setValidEntries(savedJob.getValidEntries());
+        response.setInvalidEntries(savedJob.getInvalidEntries());
+        response.setTotalEntries(savedJob.getTotalEntries());
+
+        return response;
     }
 
 
