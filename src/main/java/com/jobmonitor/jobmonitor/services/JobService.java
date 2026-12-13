@@ -30,7 +30,7 @@ public class JobService {
         System.out.print("This is running");
 
         job.setStatus("PENDING");
-        job.setTotalRecords(7000);
+        job.setTotalRecords(0);
         job.setValidRecords(0);
         job.setRejectedRecords(0);
 
