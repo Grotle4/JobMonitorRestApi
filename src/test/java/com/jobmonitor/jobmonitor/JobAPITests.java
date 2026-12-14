@@ -1,5 +1,6 @@
 package com.jobmonitor.jobmonitor;
 
+import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.MediaType;
@@ -17,7 +18,9 @@ import tools.jackson.databind.ObjectMapper;
 import javax.print.attribute.standard.Media;
 
 import java.io.UnsupportedEncodingException;
+import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -54,7 +57,7 @@ class JobAPITests {
     }
 
     @Test
-    void retrieveJobTest() throws Exception {
+    void retrieveJobTest() throws Exception{
         MvcResult result = mockMvc.perform(post("/api/jobs")
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
                         .content("{}"))
@@ -74,13 +77,40 @@ class JobAPITests {
     }
 
     @Test
-    void retrieveAllJobsTest(){
+    void retrieveAllJobsTest() throws Exception{
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("{}"))
+                .andExpect(status().isCreated());
 
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("{}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/jobs"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test
-    void nonexistentJobsTest(){
+    void nonexistentJobsTest() throws Exception{
+        mockMvc.perform(get("/api/jobs/999999"))
+                .andExpect(status().isNotFound());
+    }
 
+    @Test
+    void databasePersistenceTest() throws Exception{
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("{}"))
+                .andExpect(status().isCreated());
+
+        List<JobRecord> jobs = jobRepository.findAll();
+
+        assertEquals(1, jobs.size());
+        assertEquals("PENDING", jobs.getFirst().getStatus());
+        assertEquals(0, jobs.getFirst().getTotalEntries());
     }
 
 
