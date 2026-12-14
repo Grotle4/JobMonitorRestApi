@@ -78,19 +78,20 @@ class JobAPITests {
 
     @Test
     void retrieveAllJobsTest() throws Exception{
-        mockMvc.perform(post("/api/jobs")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content("{}"))
-                .andExpect(status().isCreated());
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/api/jobs")
+                            .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                            .content("{}"))
+                    .andExpect(status().isCreated());
+        }
 
-        mockMvc.perform(post("/api/jobs")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content("{}"))
-                .andExpect(status().isCreated());
-
-        mockMvc.perform(get("/api/jobs"))
+        mockMvc.perform(get("/api/jobs?page=0&size=2"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.number").value(0));
     }
 
     @Test
