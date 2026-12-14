@@ -5,6 +5,8 @@ import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import org.apache.coyote.Response;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
@@ -50,10 +52,11 @@ public class JobService {
         return response;
     }
 
-    public List<JobResponse> getAllJobs(){
-        List<JobRecord> jobs = jobRepository.findAll();
+    public Page<JobResponse> getAllJobs(Pageable pageable){
+        Page<JobRecord> jobs = jobRepository.findAll(pageable);
         List<JobResponse> jobResponses = new ArrayList<>();
-        for(JobRecord job:jobs){
+
+        return jobs.map(job -> {
             JobResponse response = new JobResponse();
 
             response.setJobId(job.getId());
@@ -64,11 +67,8 @@ public class JobService {
             response.setValidEntries(job.getValidEntries());
             response.setInvalidEntries(job.getInvalidEntries());
             response.setTotalEntries(job.getTotalEntries());
-
-            jobResponses.add(response);
-        }
-        return jobResponses;
-
+            return response;
+        });
     }
 
 
