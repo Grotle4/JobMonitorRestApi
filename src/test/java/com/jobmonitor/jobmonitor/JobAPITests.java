@@ -95,6 +95,23 @@ class JobAPITests {
     }
 
     @Test
+    void retrieveSecondPageOfJobsTest() throws Exception {
+        for (int i = 0; i < 3; i++) {
+            mockMvc.perform(post("/api/jobs")
+                            .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                            .content("{}"))
+                    .andExpect(status().isCreated());
+        }
+        
+        mockMvc.perform(get("/api/jobs?page=1&size=2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(1))
+                .andExpect(jsonPath("$.totalElements").value(3))
+                .andExpect(jsonPath("$.totalPages").value(2))
+                .andExpect(jsonPath("$.number").value(1));
+    }
+
+    @Test
     void nonexistentJobsTest() throws Exception{
         mockMvc.perform(get("/api/jobs/999999"))
                 .andExpect(status().isNotFound());
