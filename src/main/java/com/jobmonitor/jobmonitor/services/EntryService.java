@@ -87,7 +87,8 @@ public class EntryService {
     }
 
     public Page<EntryResponse> getAllEntriesInJobId(int jobId, Pageable pageable){
-        Page<EntryRecord> entries = entryRepository.findByJobId(jobId, pageable);
+        System.out.print(jobId);
+        Page<EntryRecord> entries = entryRepository.findByJob_JobId(jobId, pageable);
 
         return entries.map(entry -> {
             EntryResponse response = new EntryResponse();
@@ -106,7 +107,7 @@ public class EntryService {
 
 
     public Page<EntryResponse> getEntryByCustomerId(int customerId, Pageable pageable){
-        Page<EntryRecord> entries = entryRepository.findByJobId(customerId, pageable);
+        Page<EntryRecord> entries = entryRepository.findByCustomerId(customerId, pageable);
 
         return entries.map(entry -> {
             EntryResponse response = new EntryResponse();

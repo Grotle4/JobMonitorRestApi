@@ -1,6 +1,7 @@
 package com.jobmonitor.jobmonitor.controllers;
 
 import com.jobmonitor.jobmonitor.dtos.EntryResponse;
+import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.services.EntryService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +28,11 @@ public class EntryController {
     public ResponseEntity<EntryResponse> getSpecificEntry(@PathVariable int id) {
         EntryResponse entry = entryService.getEntryById(id);
         return ResponseEntity.ok(entry);
+    }
+
+    @GetMapping
+    public Page<EntryResponse> getEntries(Pageable pageable){
+        return entryService.getAllEntries(pageable);
     }
 
     @GetMapping("/valid")
