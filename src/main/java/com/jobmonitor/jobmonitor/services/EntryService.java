@@ -1,14 +1,16 @@
 package com.jobmonitor.jobmonitor.services;
 
 import com.jobmonitor.jobmonitor.dtos.EntryResponse;
+import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.EntryRecord;
+import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
-import java.util.ArrayList;
-import java.util.List;
 
 @Service
 public class EntryService {
@@ -36,17 +38,48 @@ public class EntryService {
         });
     }
 
-    public EntryResponse getEntryById(){
+    public EntryResponse getEntryById(int entryId){
+        EntryRecord entry = entryRepository.findByEntryId(entryId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Entry not found: " + entryId
+                ));
 
+        EntryResponse response = new EntryResponse();
+
+        response.setCustomerId(entry.getCustomerId());
+        response.setEntryId(entry.getEntryId());
+        response.setJobId(entry.getJobId());
+        response.setProcessedAt(entry.getProcessedAt());
+        response.setRejectedReason(entry.getRejectedReason());
+        response.setSourceFile(entry.getSourceFile());
+        response.setValidity(entry.getValidity());
+
+        return response;
     }
 
-    public Page<EntryResponse> getAllEntriesInJobId(){
+    public Page<EntryResponse> getAllEntriesInJobId(int jobId){
+        Page<EntryRecord> entries = entryRepository.findByJobId(jobId);
 
+        return entries.map(entry -> {
+            EntryResponse response = new EntryResponse();
+
+            response.setCustomerId(entry.getCustomerId());
+            response.setEntryId(entry.getEntryId());
+            response.setJobId(entry.getJobId());
+            response.setProcessedAt(entry.getProcessedAt());
+            response.setRejectedReason(entry.getRejectedReason());
+            response.setSourceFile(entry.getSourceFile());
+            response.setValidity(entry.getValidity());
+
+            return response;
+        });
     }
 
-    public EntryResponse getEntryByCustomerId(){
 
-    }
+//    public EntryResponse getEntryByCustomerId(){
+//
+//    }
 
 
 
