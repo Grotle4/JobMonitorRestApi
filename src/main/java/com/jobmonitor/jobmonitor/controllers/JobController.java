@@ -3,7 +3,9 @@ package com.jobmonitor.jobmonitor.controllers;
 import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
+import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
+import com.jobmonitor.jobmonitor.services.EntryService;
 import com.jobmonitor.jobmonitor.services.JobService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,9 +20,11 @@ import java.util.List;
 public class JobController {
 
     private final JobService jobService;
+    private final EntryService entryService;
 
-    public JobController(JobService jobService){
+    public JobController(JobService jobService, EntryService entryService){
         this.jobService = jobService;
+        this.entryService = entryService;
     }
 
     @RequestMapping("/**")
@@ -33,6 +37,9 @@ public class JobController {
             @RequestBody JobRequest request){
 
         JobResponse response = jobService.createJob(request);
+        for (int i = 0; i < 5; i++){ // PLACEHOLDER: replace 5 with entry count from job when implementing.
+            entryService.createEntry(response.getJob(), request);
+        }
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

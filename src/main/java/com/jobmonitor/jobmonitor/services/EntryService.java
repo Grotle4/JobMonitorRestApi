@@ -1,6 +1,8 @@
 package com.jobmonitor.jobmonitor.services;
 
+import com.jobmonitor.jobmonitor.dtos.EntryRequest;
 import com.jobmonitor.jobmonitor.dtos.EntryResponse;
+import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
@@ -19,6 +21,32 @@ public class EntryService {
     public EntryService(EntryRepository entryRepository){
         this.entryRepository = entryRepository;
     }
+
+    public EntryResponse createEntry(JobRecord job, JobRequest request){
+        EntryRecord entry = new EntryRecord();
+        System.out.print("This is running");
+
+        entry.setJob(job);
+        entry.setCustomerId(22);
+        entry.setSourceFile(request.getSourceFile());
+        entry.setValidity(true);
+        entry.setRejectedReason("");
+
+        EntryRecord savedEntry = entryRepository.save(entry);
+
+        EntryResponse response = new EntryResponse();
+
+        response.setCustomerId(entry.getCustomerId());
+        response.setEntryId(entry.getEntryId());
+        response.setJobId(entry.getJobId());
+        response.setProcessedAt(entry.getProcessedAt());
+        response.setRejectedReason(entry.getRejectedReason());
+        response.setSourceFile(entry.getSourceFile());
+        response.setValidity(entry.getValidity());
+
+        return response;
+    }
+
 
     public Page<EntryResponse> getAllEntries(Pageable pageable){
         Page<EntryRecord> entries = entryRepository.findAll(pageable);
@@ -58,8 +86,8 @@ public class EntryService {
         return response;
     }
 
-    public Page<EntryResponse> getAllEntriesInJobId(int jobId){
-        Page<EntryRecord> entries = entryRepository.findByJobId(jobId);
+    public Page<EntryResponse> getAllEntriesInJobId(int jobId, Pageable pageable){
+        Page<EntryRecord> entries = entryRepository.findByJobId(jobId, pageable);
 
         return entries.map(entry -> {
             EntryResponse response = new EntryResponse();
@@ -77,9 +105,23 @@ public class EntryService {
     }
 
 
-//    public EntryResponse getEntryByCustomerId(){
-//
-//    }
+    public Page<EntryResponse> getEntryByCustomerId(int customerId, Pageable pageable){
+        Page<EntryRecord> entries = entryRepository.findByJobId(customerId, pageable);
+
+        return entries.map(entry -> {
+            EntryResponse response = new EntryResponse();
+
+            response.setCustomerId(entry.getCustomerId());
+            response.setEntryId(entry.getEntryId());
+            response.setJobId(entry.getJobId());
+            response.setProcessedAt(entry.getProcessedAt());
+            response.setRejectedReason(entry.getRejectedReason());
+            response.setSourceFile(entry.getSourceFile());
+            response.setValidity(entry.getValidity());
+
+            return response;
+        });
+    }
 
 
 

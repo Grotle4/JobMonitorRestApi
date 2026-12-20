@@ -1,6 +1,7 @@
 package com.jobmonitor.jobmonitor.dtos;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.jobmonitor.jobmonitor.records.JobRecord;
 import org.springframework.cglib.core.Local;
 
 import java.time.Instant;
@@ -19,6 +20,7 @@ import java.util.Locale;
         "rejectedEntries",
 })
 public class JobResponse {
+    JobRecord job;
     private Integer jobId;
     private String status;
     private int totalEntries;
@@ -28,6 +30,10 @@ public class JobResponse {
     private LocalTime timeStarted;
     private LocalTime timeCompleted;
 
+    public void setJob(JobRecord job){
+        this.job = job;
+    }
+
     public void setJobId(Integer jobId){
         this.jobId = jobId;
     }
@@ -35,15 +41,19 @@ public class JobResponse {
     public void setStatus(String status){
         this.status = status;
     }
+
     public void setTotalEntries(Integer totalEntries){
         this.totalEntries = totalEntries;
     }
+
     public void setValidEntries(Integer validEntries){
         this.validEntries = validEntries;
     }
+
     public void setInvalidEntries(Integer invalidEntries){
         this.invalidEntries = invalidEntries;
     }
+
     public void setRejectedEntries(Integer rejectedEntries){
         this.rejectedEntries = rejectedEntries;
     }
@@ -56,6 +66,10 @@ public class JobResponse {
         this.timeCompleted = timeCompleted;
     }
 
+    public JobRecord getJob(){
+        return job;
+    }
+
     public Integer getJobId(){
         return jobId;
     }
@@ -63,21 +77,27 @@ public class JobResponse {
     public String getStatus(){
         return status;
     }
+
     public Integer getTotalEntries(){
         return totalEntries;
     }
+
     public Integer getValidEntries(){
         return validEntries;
     }
+
     public Integer getInvalidEntries(){
         return invalidEntries;
     }
+
     public Integer getRejectedEntries(){
         return rejectedEntries;
     }
+
     public LocalTime getTimeStarted(){
         return timeStarted;
     }
+
     public LocalTime getTimeCompleted(){
         return timeCompleted;
     }

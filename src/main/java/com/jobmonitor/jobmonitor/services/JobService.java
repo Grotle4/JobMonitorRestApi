@@ -36,6 +36,7 @@ public class JobService {
         job.setValidRecords(0);
         job.setRejectedRecords(0);
 
+
         JobRecord savedJob = jobRepository.save(job);
 
         JobResponse response = new JobResponse();
@@ -48,6 +49,7 @@ public class JobService {
         response.setValidEntries(savedJob.getValidEntries());
         response.setInvalidEntries(savedJob.getInvalidEntries());
         response.setTotalEntries(savedJob.getTotalEntries());
+        response.setJob(job);
 
         return response;
     }
