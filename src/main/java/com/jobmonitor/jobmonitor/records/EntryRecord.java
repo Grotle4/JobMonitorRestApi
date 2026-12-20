@@ -48,6 +48,33 @@ public class EntryRecord {
         this.sourceFile = sourceFile;
     }
 
+    public int getJobId(){
+        return job.getId();
+    }
+
+    public int getEntryId(){
+        return entryId;
+    }
+
+    public LocalTime getProcessedAt(){
+        return processedAt;
+    }
+
+    public String getSourceFile(){
+        return sourceFile;
+    }
+
+    public int getCustomerId(){
+        return customerId;
+    }
+
+    public boolean getValidity(){
+        return validity;
+    }
+
+    public String getRejectedReason(){
+        return rejectedReason;
+    }
 
 
 }

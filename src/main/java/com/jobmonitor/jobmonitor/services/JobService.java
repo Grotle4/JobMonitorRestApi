@@ -54,7 +54,6 @@ public class JobService {
 
     public Page<JobResponse> getAllJobs(Pageable pageable){
         Page<JobRecord> jobs = jobRepository.findAll(pageable);
-        List<JobResponse> jobResponses = new ArrayList<>();
 
         return jobs.map(job -> {
             JobResponse response = new JobResponse();
