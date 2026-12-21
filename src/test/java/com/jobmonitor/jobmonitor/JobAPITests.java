@@ -1,5 +1,6 @@
 package com.jobmonitor.jobmonitor;
 
+import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import jakarta.transaction.Transactional;
