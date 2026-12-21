@@ -50,13 +50,7 @@ class EntryAPITests {
         entryRepository.deleteAll();
         jobRepository.deleteAll();
     }
-
-    @AfterEach
-    void checkDatabase() {
-        System.out.println(
-                "Entries remaining: " + entryRepository.count()
-        );
-    }
+    
 
     @Test
     void createEntryTest() throws Exception{
@@ -150,6 +144,30 @@ class EntryAPITests {
         assertEquals(11, entries.getFirst().getEntryId());
     }
 
+    @Test
+    void retrieveEntriesTestByCustomerId() throws Exception{
+        MvcResult result = mockMvc.perform(post("/api/jobs")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("{}"))
+                .andExpect(status().isCreated())
+                .andReturn();
+
+
+        String response = result.getResponse().getContentAsString();
+        JsonNode json = objectMapper.readTree(response);
+
+        int jobId = json.get("jobId").asInt();
+        int customerId = 22;
+
+        mockMvc.perform(get("/api/entries/customer/"+ customerId +"?page=0&size=2"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content.length()").value(2))
+                .andExpect(jsonPath("$.totalElements").value(5))
+                .andExpect(jsonPath("$.totalPages").value(3))
+                .andExpect(jsonPath("$.size").value(2))
+                .andExpect(jsonPath("$.number").value(0));
+
+    }
 
 
 
