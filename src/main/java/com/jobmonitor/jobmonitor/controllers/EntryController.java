@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.function.EntityResponse;
 
 @RestController
-@RequestMapping("/api/entries")
+@RequestMapping("/api/jobs/{jobId}/entries")
 public class EntryController {
 
     private final EntryService entryService;
@@ -24,38 +24,22 @@ public class EntryController {
         return "not a valid endpoint";
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<EntryResponse> getSpecificEntry(@PathVariable int id) {
-        EntryResponse entry = entryService.getEntryById(id);
-        return ResponseEntity.ok(entry);
-    }
-
-    @GetMapping
-    public Page<EntryResponse> getEntries(Pageable pageable){
-        return entryService.getAllEntries(pageable);
-    }
-
     @GetMapping("/valid")
     public String getValidEntries(){
-        return "getting entries";
+        return "getting valid entries for job";
     }
 
     @GetMapping("/invalid")
     public String getInvalidEntries(){
-        return "getting invalid entries";
+        return "getting invalid entries for job";
     }
 
-    @GetMapping("/customer/{customerId}")
-        public Page<EntryResponse> getSpecificJob(@PathVariable int customerId, Pageable pageable){
-            return entryService.getEntryByCustomerId(customerId, pageable);
-        }
-
-    @GetMapping("/job/{jobId}")
+    @GetMapping()
     public Page<EntryResponse> getEntriesByJobId(@PathVariable int jobId, Pageable pageable){
         return entryService.getAllEntriesInJobId(jobId, pageable);
     }
 
-    @GetMapping("/jobs/{jobId}")
+    @GetMapping("/stats")
     public String getJobStats(@PathVariable int jobId){
         return "getting job stats for job: " + jobId;
     }

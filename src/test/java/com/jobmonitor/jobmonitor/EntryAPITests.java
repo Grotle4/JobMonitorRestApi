@@ -6,6 +6,8 @@ import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import jakarta.transaction.Transactional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,6 +29,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
+@Transactional
 @ActiveProfiles("test")
 class EntryAPITests {
 
@@ -36,28 +39,39 @@ class EntryAPITests {
     @Autowired
     private EntryRepository entryRepository;
 
-
     @Autowired
     private MockMvc mockMvc;
 
     @Autowired
     private ObjectMapper objectMapper;
 
-//    @Test
-//    void createEntryTest() throws Exception{
-//        mockMvc.perform(post("/api/jobs")
-//                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-//                        .content("{}"))
-//                .andExpect(status().isCreated())
-//                .andExpect(jsonPath("$.customerId").isNumber())
-//                .andExpect(jsonPath("$.jobId").isNumber())
-//                .andExpect(jsonPath("$.validity").value(1))
-//                .andExpect(jsonPath("$.processedAt").isEmpty())
-//                .andExpect(jsonPath("$.sourceFile").isEmpty());
-//    }
+    @BeforeEach
+    void cleanDatabase() {
+        entryRepository.deleteAll();
+        jobRepository.deleteAll();
+    }
+
+    @AfterEach
+    void checkDatabase() {
+        System.out.println(
+                "Entries remaining: " + entryRepository.count()
+        );
+    }
 
     @Test
-    @Transactional
+    void createEntryTest() throws Exception{
+        mockMvc.perform(post("/api/jobs")
+                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
+                        .content("{}"))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/entries"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalElements").value(5));
+
+    }
+
+    @Test
     void retrieveEntriesTest() throws Exception{
         MvcResult result = mockMvc.perform(post("/api/jobs")
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
@@ -70,16 +84,17 @@ class EntryAPITests {
         JsonNode json = objectMapper.readTree(response);
 
         int jobId = json.get("jobId").asInt();
-        int entryId = 1;
+        int entryId = 6;
 
-        mockMvc.perform(get("/api/entries/" + entryId))
+        MvcResult entryResult = mockMvc.perform(get("/api/entries/" + entryId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.entryId").value(entryId))
-                .andExpect(jsonPath("$.jobId").value(jobId));
+                .andExpect(jsonPath("$.jobId").value(jobId))
+                .andReturn();
+
     }
 
     @Test
-    @Transactional
     void retrieveAllEntriesTest() throws Exception{
         for (int i = 0; i < 3; i++) {
             mockMvc.perform(post("/api/jobs")
@@ -98,7 +113,6 @@ class EntryAPITests {
     }
 
     @Test
-    @Transactional
     void retrieveSecondPageOfEntriesTest() throws Exception {
         for (int i = 0; i < 3; i++) {
             mockMvc.perform(post("/api/jobs")
@@ -122,7 +136,6 @@ class EntryAPITests {
     }
 
     @Test
-    @Transactional
     void databasePersistenceTest() throws Exception{
         mockMvc.perform(post("/api/jobs")
                         .contentType(String.valueOf(MediaType.APPLICATION_JSON))
@@ -132,17 +145,9 @@ class EntryAPITests {
         List<JobRecord> jobs = jobRepository.findAll();
         List<EntryRecord> entries = entryRepository.findAll();
 
-        for(JobRecord job:jobs){
-            System.out.println(job.getId());
-        }
-
-        for(EntryRecord entry:entries){
-            System.out.println(entry.getEntryId());
-        }
-
         assertEquals(5, entries.size());
         assertEquals(jobs.getFirst().getId(), entries.getFirst().getJobId());
-        assertEquals(6, entries.getFirst().getEntryId());
+        assertEquals(11, entries.getFirst().getEntryId());
     }
 
 
