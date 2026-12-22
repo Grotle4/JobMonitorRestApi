@@ -50,7 +50,7 @@ class EntryAPITests {
         entryRepository.deleteAll();
         jobRepository.deleteAll();
     }
-    
+
 
     @Test
     void createEntryTest() throws Exception{
