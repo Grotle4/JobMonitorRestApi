@@ -83,6 +83,7 @@ public class JobService {
         response.setInvalidEntries(savedJob.getInvalidEntries());
         response.setTotalEntries(savedJob.getTotalEntries());
         response.setJob(job);
+        response.setAllFiles(summary.passedRows(), summary.failedRows());
 
         return response;
     }

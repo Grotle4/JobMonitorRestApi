@@ -4,6 +4,7 @@ package com.jobmonitor.jobmonitor.records;
 import jakarta.persistence.*;
 
 import javax.print.DocFlavor;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Date;
 
@@ -18,10 +19,11 @@ public class EntryRecord {
     @JoinColumn(name = "job_id", nullable = false)
     private JobRecord job;
 
-    private LocalTime processedAt;
+    private LocalDateTime processedAt;
     private String sourceFile;
     private int customerId;
     private boolean validity;
+    @Column(length = 900)
     private String rejectedReason;
 
     public void setJob(JobRecord job) {
@@ -40,7 +42,7 @@ public class EntryRecord {
         this.rejectedReason = rejectedReason;
     }
 
-    public void setProcessedAt(LocalTime processedAt){
+    public void setProcessedAt(LocalDateTime processedAt){
         this.processedAt = processedAt;
     }
 
@@ -56,7 +58,7 @@ public class EntryRecord {
         return entryId;
     }
 
-    public LocalTime getProcessedAt(){
+    public LocalDateTime getProcessedAt(){
         return processedAt;
     }
 

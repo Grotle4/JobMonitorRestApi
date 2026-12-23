@@ -2,12 +2,16 @@ package com.jobmonitor.jobmonitor.dtos;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.jobmonitor.jobmonitor.records.JobRecord;
+import engine.BatchProcessingEngine;
 import org.springframework.cglib.core.Local;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
+import engine.Row;
 
 
 @JsonPropertyOrder({
@@ -30,6 +34,7 @@ public class JobResponse {
     private int rejectedEntries;
     private LocalDateTime timeStarted;
     private LocalDateTime timeCompleted;
+    private List<Row> allFiles = new ArrayList<>();
 
     public void setJob(JobRecord job){
         this.job = job;
@@ -65,6 +70,11 @@ public class JobResponse {
 
     public void setTimeCompleted(LocalDateTime timeCompleted){
         this.timeCompleted = timeCompleted;
+    }
+
+    public void setAllFiles(List<Row> passed, List<Row> failed){
+        this.allFiles.addAll(passed);
+        this.allFiles.addAll(failed);
     }
 
     public JobRecord getJob(){
@@ -103,6 +113,9 @@ public class JobResponse {
         return timeCompleted;
     }
 
+    public List<Row> getAllFiles(){
+        return allFiles;
+    }
 
 
 

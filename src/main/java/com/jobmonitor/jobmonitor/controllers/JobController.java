@@ -7,6 +7,7 @@ import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import com.jobmonitor.jobmonitor.services.EntryService;
 import com.jobmonitor.jobmonitor.services.JobService;
+import engine.Row;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -37,8 +38,8 @@ public class JobController {
             @RequestBody JobRequest request){
 
         JobResponse response = jobService.createJob(request);
-        for (int i = 0; i < 5; i++){ // PLACEHOLDER: replace 5 with entry count from job when implementing.
-            entryService.createEntry(response.getJob(), request);
+        for (Row row:response.getAllFiles()){ // Investigate this, this super duper slow.
+            entryService.createEntry(response.getJob(), request, row);
         }
 
         return ResponseEntity

@@ -80,6 +80,7 @@ public class FileValidator {
                     if (row.length != 0){
                         Row entryRow = new Row(row);
                         entryRow.assignRowNum(rowNum);
+                        entryRow.setSourceFile(file.toString());
                         rows.add(entryRow);
                     }
                     rowNum++;

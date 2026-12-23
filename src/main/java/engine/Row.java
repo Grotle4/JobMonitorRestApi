@@ -9,6 +9,7 @@ public class Row {
     private String[] row;
     private List<String> failureReasons = new ArrayList<>();
     private int rowNumber;
+    private String sourceFile;
 
     public Row(String[] Row){
         this.row = Row.clone();
@@ -48,5 +49,13 @@ public class Row {
         catch (NumberFormatException | ArrayIndexOutOfBoundsException e){
 
         }
+    }
+
+    public String getSourceFile(){
+        return sourceFile;
+    }
+
+    public void setSourceFile(String sourceFile) {
+        this.sourceFile = sourceFile;
     }
 }

@@ -3,6 +3,7 @@ package com.jobmonitor.jobmonitor.dtos;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import org.springframework.cglib.core.Local;
 
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 @JsonPropertyOrder({
@@ -19,7 +20,7 @@ public class EntryResponse {
     private int entryId;
     private int customerId;
     private int jobId;
-    private LocalTime processedAt;
+    private LocalDateTime processedAt;
     private String sourceFile;
     private boolean validity;
     private String rejectedReason;
@@ -36,7 +37,7 @@ public class EntryResponse {
         this.customerId = customerId;
     }
 
-    public void setProcessedAt(LocalTime processedAt){
+    public void setProcessedAt(LocalDateTime processedAt){
         this.processedAt = processedAt;
     }
 
@@ -64,7 +65,7 @@ public class EntryResponse {
         return jobId;
     }
 
-    public LocalTime getProcessedAt(){
+    public LocalDateTime getProcessedAt(){
         return processedAt;
     }
 
