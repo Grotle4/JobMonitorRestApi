@@ -2,6 +2,7 @@ package com.jobmonitor.jobmonitor.controllers;
 
 import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
+import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
@@ -14,6 +15,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -38,9 +41,17 @@ public class JobController {
             @RequestBody JobRequest request){
 
         JobResponse response = jobService.createJob(request);
+        List<EntryRecord> entries = new ArrayList<>();
         for (Row row:response.getAllFiles()){ // Investigate this, this super duper slow.
-            entryService.createEntry(response.getJob(), request, row);
+            EntryRecord entry = entryService.createEntry(response.getJob(), row);
+            entries.add(entry);
         }
+
+        boolean entriesComplete = entryService.insertEntries(entries);
+
+        jobService.jobComplete(response.getJobId(), entriesComplete);
+        response.setTimeCompleted(LocalDateTime.now());
+
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)

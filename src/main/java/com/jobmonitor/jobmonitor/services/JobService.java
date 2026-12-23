@@ -59,8 +59,6 @@ public class JobService {
             recoveredJob.setTotalRecords(summary.totalEntries());
             recoveredJob.setValidRecords(summary.validEntries());
             recoveredJob.setRejectedRecords(summary.invalidEntries());
-            recoveredJob.setTimeCompleted(completedTime);
-            recoveredJob.setStatus("COMPLETED");
         }
         catch (Exception e){
             recoveredJob.setTotalRecords(0);
@@ -68,16 +66,15 @@ public class JobService {
             recoveredJob.setRejectedRecords(0);
             recoveredJob.setTimeCompleted(completedTime);
             recoveredJob.setStatus("ERROR");
-        }
-
+         }
         jobRepository.save(recoveredJob);
 
         JobResponse response = new JobResponse();
 
         response.setJobId(savedJob.getId());
         response.setStatus(savedJob.getStatus());
-        response.setTimeCompleted(savedJob.getTimeCompleted());
         response.setTimeStarted(savedJob.getTimeRan());
+        response.setTimeCompleted(savedJob.getTimeCompleted());
         response.setRejectedEntries(savedJob.getRejectedEntries());
         response.setValidEntries(savedJob.getValidEntries());
         response.setInvalidEntries(savedJob.getInvalidEntries());
@@ -88,6 +85,22 @@ public class JobService {
         return response;
     }
 
+    public void jobComplete(int jobId, boolean successful){
+        LocalDateTime completedTime = LocalDateTime.now();
+        JobRecord recoveredJob = jobRepository.findByJobId(jobId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        recoveredJob.setTimeCompleted(completedTime);
+        if (successful){
+            recoveredJob.setStatus("COMPLETED");
+        }
+        else{
+            recoveredJob.setStatus("COMPLETED_WITH_ERRORS");
+        }
+
+        jobRepository.save(recoveredJob);
+    }
+
     public Page<JobResponse> getAllJobs(Pageable pageable){
         Page<JobRecord> jobs = jobRepository.findAll(pageable);
 
@@ -96,8 +109,8 @@ public class JobService {
 
             response.setJobId(job.getId());
             response.setStatus(job.getStatus());
-            response.setTimeCompleted(job.getTimeCompleted());
             response.setTimeStarted(job.getTimeRan());
+            response.setTimeCompleted(job.getTimeCompleted());
             response.setRejectedEntries(job.getRejectedEntries());
             response.setValidEntries(job.getValidEntries());
             response.setInvalidEntries(job.getInvalidEntries());
@@ -118,8 +131,8 @@ public class JobService {
 
         response.setJobId(job.getId());
         response.setStatus(job.getStatus());
-        response.setTimeCompleted(job.getTimeCompleted());
         response.setTimeStarted(job.getTimeRan());
+        response.setTimeCompleted(job.getTimeCompleted());
         response.setRejectedEntries(job.getRejectedEntries());
         response.setValidEntries(job.getValidEntries());
         response.setInvalidEntries(job.getInvalidEntries());

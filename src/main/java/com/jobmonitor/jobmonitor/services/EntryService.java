@@ -6,29 +6,33 @@ import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
+import com.jobmonitor.jobmonitor.repositories.EntryBatchRepository;
 import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import engine.Row;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 
 @Service
 public class EntryService {
     private final EntryRepository entryRepository;
+    private final EntryBatchRepository entryBatchRepository;
 
-    public EntryService(EntryRepository entryRepository){
+    public EntryService(EntryRepository entryRepository, EntryBatchRepository entryBatchRepository){
         this.entryRepository = entryRepository;
+        this.entryBatchRepository = entryBatchRepository;
     }
 
-    public EntryResponse createEntry(JobRecord job, JobRequest request, Row currentRow){
+    public EntryRecord createEntry(JobRecord job, Row currentRow){
         EntryRecord entry = new EntryRecord();
-        System.out.print("This is running");
 
         entry.setJob(job);
         try {
@@ -41,20 +45,14 @@ public class EntryService {
         entry.setValidity(currentRow.getValidity());
         entry.setRejectedReason(currentRow.getFailureReasons().toString());
 
-        EntryRecord savedEntry = entryRepository.save(entry);
         entry.setProcessedAt(LocalDateTime.now());
 
-        EntryResponse response = new EntryResponse();
+        return entry;
+    }
 
-        response.setCustomerId(entry.getCustomerId());
-        response.setEntryId(entry.getEntryId());
-        response.setJobId(entry.getJobId());
-        response.setProcessedAt(entry.getProcessedAt());
-        response.setRejectedReason(entry.getRejectedReason());
-        response.setSourceFile(entry.getSourceFile());
-        response.setValidity(entry.getValidity());
 
-        return response;
+    public boolean insertEntries(List<EntryRecord> entries){
+        return entryBatchRepository.batchInsert(entries);
     }
 
 
