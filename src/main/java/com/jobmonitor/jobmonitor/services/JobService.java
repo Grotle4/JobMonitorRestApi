@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.function.EntityResponse;
 
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -36,9 +37,9 @@ public class JobService {
 
         ProcessingService processingService = new ProcessingService();
 
-        BatchProcessingEngine.ProcessingSummary summary = processingService.processJob();
-
-
+        BatchProcessingEngine.ProcessingSummary summary = processingService.processJob(
+                Path.of(request.getInputDirectory()), 
+                Path.of(request.getOutputDirectory()));
 
         job.setTotalRecords(0);
         job.setValidRecords(0);
