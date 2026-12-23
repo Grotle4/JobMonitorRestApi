@@ -36,6 +36,15 @@ public class BatchProcessingEngine {
         writer.writeInvalidFilesCSV(entries.invalidEntries(), outputDirectory.resolve("invalid"));
         writer.writeSummaryReport(entries, results, outputDirectory.resolve("summary"));
 
-        return null;
+        ProcessingSummary summary = new ProcessingSummary(
+                results.passedRows().size() + results.failedRows().size(),
+                results.passedRows().size(),
+                results.failedRows().size(),
+                files.size(),
+                results.passedRows(),
+                results.failedRows()
+        );
+
+        return summary;
     }
 }

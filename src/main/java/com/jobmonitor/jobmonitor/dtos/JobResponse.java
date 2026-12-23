@@ -5,6 +5,7 @@ import com.jobmonitor.jobmonitor.records.JobRecord;
 import org.springframework.cglib.core.Local;
 
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.Locale;
 
@@ -27,8 +28,8 @@ public class JobResponse {
     private int validEntries;
     private int invalidEntries;
     private int rejectedEntries;
-    private LocalTime timeStarted;
-    private LocalTime timeCompleted;
+    private LocalDateTime timeStarted;
+    private LocalDateTime timeCompleted;
 
     public void setJob(JobRecord job){
         this.job = job;
@@ -58,11 +59,11 @@ public class JobResponse {
         this.rejectedEntries = rejectedEntries;
     }
 
-    public void setTimeStarted(LocalTime timeStarted){
+    public void setTimeStarted(LocalDateTime timeStarted){
         this.timeStarted = timeStarted;
     }
 
-    public void setTimeCompleted(LocalTime timeCompleted){
+    public void setTimeCompleted(LocalDateTime timeCompleted){
         this.timeCompleted = timeCompleted;
     }
 
@@ -94,11 +95,11 @@ public class JobResponse {
         return rejectedEntries;
     }
 
-    public LocalTime getTimeStarted(){
+    public LocalDateTime getTimeStarted(){
         return timeStarted;
     }
 
-    public LocalTime getTimeCompleted(){
+    public LocalDateTime getTimeCompleted(){
         return timeCompleted;
     }
 

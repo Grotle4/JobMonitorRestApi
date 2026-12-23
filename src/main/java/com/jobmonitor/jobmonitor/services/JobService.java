@@ -14,10 +14,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.function.EntityResponse;
 
+import java.lang.classfile.constantpool.LoadableConstantEntry;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class JobService {
@@ -35,18 +39,38 @@ public class JobService {
 
         job.setStatus("PENDING");
 
+        JobRecord savedJob = jobRepository.save(job);
+        int id = savedJob.getId();
+
         ProcessingService processingService = new ProcessingService();
+        job.setTimeRan(LocalDateTime.now());
 
         BatchProcessingEngine.ProcessingSummary summary = processingService.processJob(
-                Path.of(request.getInputDirectory()), 
+                Path.of(request.getInputDirectory()),
                 Path.of(request.getOutputDirectory()));
 
-        job.setTotalRecords(0);
-        job.setValidRecords(0);
-        job.setRejectedRecords(0);
+        LocalDateTime completedTime = LocalDateTime.now();
 
+        JobRecord recoveredJob = jobRepository.findByJobId(id)
+                .orElseThrow(() -> new RuntimeException("User not found"));
 
-        JobRecord savedJob = jobRepository.save(job);
+        try {
+            recoveredJob.setFilesProcessed(summary.filesProcessed());
+            recoveredJob.setTotalRecords(summary.totalEntries());
+            recoveredJob.setValidRecords(summary.validEntries());
+            recoveredJob.setRejectedRecords(summary.invalidEntries());
+            recoveredJob.setTimeCompleted(completedTime);
+            recoveredJob.setStatus("COMPLETED");
+        }
+        catch (Exception e){
+            recoveredJob.setTotalRecords(0);
+            recoveredJob.setValidRecords(0);
+            recoveredJob.setRejectedRecords(0);
+            recoveredJob.setTimeCompleted(completedTime);
+            recoveredJob.setStatus("ERROR");
+        }
+
+        jobRepository.save(recoveredJob);
 
         JobResponse response = new JobResponse();
 

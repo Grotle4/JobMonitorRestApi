@@ -3,6 +3,8 @@ package com.jobmonitor.jobmonitor.records;
 import jakarta.persistence.*;
 import org.springframework.cglib.core.Local;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Date;
@@ -16,8 +18,8 @@ public class JobRecord {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int jobId;
 
-    private LocalTime timeRan;
-    private LocalTime timeCompleted;
+    private LocalDateTime timeRan;
+    private LocalDateTime timeCompleted;
     private String status;
     private int totalEntries;
     private int validEntries;
@@ -44,13 +46,22 @@ public class JobRecord {
         this.invalidEntries = rejected;
     }
 
+    public void setFilesProcessed(int files) {
+        this.filesProcessed = files;
+    }
+
     public void setId(int id) {
         this.jobId = id;
     }
 
-    public void setTimeRan(LocalTime timeRan) {
+    public void setTimeRan(LocalDateTime timeRan) {
         this.timeRan = timeRan;
     }
+
+    public void setTimeCompleted(LocalDateTime timeCompleted) {
+        this.timeCompleted = timeCompleted;
+    }
+
 
     public int getId() {
         return jobId;
@@ -59,10 +70,10 @@ public class JobRecord {
     public String getStatus() {
         return status;
     }
-    public LocalTime getTimeRan() {
+    public LocalDateTime getTimeRan() {
         return timeRan;
     }
-    public LocalTime getTimeCompleted() {
+    public LocalDateTime getTimeCompleted() {
         return timeCompleted;
     }
     public int getTotalEntries() {
