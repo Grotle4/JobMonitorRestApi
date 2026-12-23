@@ -4,6 +4,7 @@ import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
+import engine.BatchProcessingEngine;
 import org.apache.coyote.Response;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -28,10 +29,17 @@ public class JobService {
 
 
     public JobResponse createJob(JobRequest request){
+
         JobRecord job = new JobRecord();
-        System.out.print("This is running");
 
         job.setStatus("PENDING");
+
+        ProcessingService processingService = new ProcessingService();
+
+        BatchProcessingEngine.ProcessingSummary summary = processingService.processJob();
+
+
+
         job.setTotalRecords(0);
         job.setValidRecords(0);
         job.setRejectedRecords(0);
