@@ -12,7 +12,8 @@ public class BatchProcessingEngine {
             int invalidEntries,
             int filesProcessed,
             List<Row> passedRows,
-            List<Row> failedRows
+            List<Row> failedRows,
+            List<Entry> rejectedEntries
     ){}
 
 
@@ -42,7 +43,8 @@ public class BatchProcessingEngine {
                 results.failedRows().size(),
                 files.size(),
                 results.passedRows(),
-                results.failedRows()
+                results.failedRows(),
+                entries.invalidEntries()
         );
 
         return summary;

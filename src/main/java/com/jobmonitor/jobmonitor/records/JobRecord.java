@@ -42,16 +42,16 @@ public class JobRecord {
         this.validEntries = valid;
     }
 
-    public void setRejectedRecords(int rejected) {
-        this.invalidEntries = rejected;
+    public void setInvalidRecords(int failed) {
+        this.invalidEntries = failed;
+    }
+
+    public void setRejectedEntries(int rejected) {
+        this.rejectedEntries = rejected;
     }
 
     public void setFilesProcessed(int files) {
         this.filesProcessed = files;
-    }
-
-    public void setId(int id) {
-        this.jobId = id;
     }
 
     public void setTimeRan(LocalDateTime timeRan) {

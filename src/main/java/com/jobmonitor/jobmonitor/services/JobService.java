@@ -49,6 +49,7 @@ public class JobService {
                 Path.of(request.getInputDirectory()),
                 Path.of(request.getOutputDirectory()));
 
+
         LocalDateTime completedTime = LocalDateTime.now();
 
         JobRecord recoveredJob = jobRepository.findByJobId(id)
@@ -58,12 +59,14 @@ public class JobService {
             recoveredJob.setFilesProcessed(summary.filesProcessed());
             recoveredJob.setTotalRecords(summary.totalEntries());
             recoveredJob.setValidRecords(summary.validEntries());
-            recoveredJob.setRejectedRecords(summary.invalidEntries());
+            recoveredJob.setInvalidRecords(summary.invalidEntries());
+            recoveredJob.setRejectedEntries(summary.rejectedEntries().size());
         }
         catch (Exception e){
             recoveredJob.setTotalRecords(0);
             recoveredJob.setValidRecords(0);
-            recoveredJob.setRejectedRecords(0);
+            recoveredJob.setInvalidRecords(0);
+            recoveredJob.setRejectedEntries(0);
             recoveredJob.setTimeCompleted(completedTime);
             recoveredJob.setStatus("ERROR");
          }
@@ -78,6 +81,7 @@ public class JobService {
         response.setRejectedEntries(savedJob.getRejectedEntries());
         response.setValidEntries(savedJob.getValidEntries());
         response.setInvalidEntries(savedJob.getInvalidEntries());
+        response.setRejectedEntries(savedJob.getRejectedEntries());
         response.setTotalEntries(savedJob.getTotalEntries());
         response.setJob(job);
         response.setAllFiles(summary.passedRows(), summary.failedRows());
