@@ -36,13 +36,13 @@ public class BulkEntryController {
     }
 
     @GetMapping("/valid")
-    public String getValidEntries(){
-        return "getting all valid entries";
+    public Page<EntryResponse> getValidEntries(Pageable pageable){
+        return entryService.getEntryByValidity(true, pageable);
     }
 
     @GetMapping("/invalid")
-    public String getInvalidEntries(){
-        return "getting all invalid entries";
+    public Page<EntryResponse> getInvalidEntries(Pageable pageable){
+        return entryService.getEntryByValidity(false, pageable);
     }
 
     @GetMapping("/customer/{customerId}")

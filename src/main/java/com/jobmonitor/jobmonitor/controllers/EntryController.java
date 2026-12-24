@@ -25,13 +25,13 @@ public class EntryController {
     }
 
     @GetMapping("/valid")
-    public String getValidEntries(){
-        return "getting valid entries for job";
+    public Page<EntryResponse> getValidEntries(@PathVariable int jobId,Pageable pageable){
+        return entryService.getEntryByValidityAndJobId(true, jobId, pageable);
     }
 
     @GetMapping("/invalid")
-    public String getInvalidEntries(){
-        return "getting invalid entries for job";
+    public Page<EntryResponse> getInvalidEntries(@PathVariable int jobId, Pageable pageable){
+        return entryService.getEntryByValidityAndJobId(false, jobId, pageable);
     }
 
     @GetMapping()

@@ -17,5 +17,9 @@ public interface EntryRepository extends JpaRepository<EntryRecord, Integer> {
     Page<EntryRecord> findByJob_JobId(int jobId, Pageable pageable);
 
     Page<EntryRecord> findByCustomerId(int customerId, Pageable pageable);
+
+    Page<EntryRecord> findByValidity(boolean validity, Pageable pageable);
+
+    Page<EntryRecord> findByValidityAndJob_JobId(boolean validity, int jobId, Pageable pageable);
 }
 

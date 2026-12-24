@@ -94,8 +94,45 @@ public class EntryService {
         return response;
     }
 
+    public Page<EntryResponse> getEntryByValidity(boolean validity, Pageable pageable){
+        Page<EntryRecord> entries = entryRepository.findByValidity(validity, pageable);
+
+        return entries.map(entry -> {
+            EntryResponse response = new EntryResponse();
+
+            response.setCustomerId(entry.getCustomerId());
+            response.setEntryId(entry.getEntryId());
+            response.setJobId(entry.getJobId());
+            response.setProcessedAt(entry.getProcessedAt());
+            response.setRejectedReason(entry.getRejectedReason());
+            response.setSourceFile(entry.getSourceFile());
+            response.setValidity(entry.getValidity());
+
+            return response;
+        });
+    }
+
+    public Page<EntryResponse> getEntryByValidityAndJobId(boolean validity, int jobId, Pageable pageable){
+        Page<EntryRecord> entries = entryRepository.findByValidityAndJob_JobId(validity, jobId, pageable);
+
+        return entries.map(entry -> {
+            EntryResponse response = new EntryResponse();
+
+            response.setCustomerId(entry.getCustomerId());
+            response.setEntryId(entry.getEntryId());
+            response.setJobId(entry.getJobId());
+            response.setProcessedAt(entry.getProcessedAt());
+            response.setRejectedReason(entry.getRejectedReason());
+            response.setSourceFile(entry.getSourceFile());
+            response.setValidity(entry.getValidity());
+
+            return response;
+        });
+    }
+
+
+
     public Page<EntryResponse> getAllEntriesInJobId(int jobId, Pageable pageable){
-        System.out.print(jobId);
         Page<EntryRecord> entries = entryRepository.findByJob_JobId(jobId, pageable);
 
         return entries.map(entry -> {
