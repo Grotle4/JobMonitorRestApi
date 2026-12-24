@@ -14,7 +14,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,9 +44,12 @@ public class JobController {
     public ResponseEntity<JobResponse> createJob(
             @RequestBody JobRequest request){
 
+        validatePath(request.getInputDirectory(), "input");
+        validatePath(request.getOutputDirectory(), "output");
+
         JobResponse response = jobService.createJob(request);
         List<EntryRecord> entries = new ArrayList<>();
-        for (Row row:response.getAllFiles()){ // Investigate this, this super duper slow.
+        for (Row row:response.getAllFiles()){
             EntryRecord entry = entryService.createEntry(response.getJob(), row);
             entries.add(entry);
         }
@@ -73,6 +80,21 @@ public class JobController {
     @GetMapping("/{id}/stats")
         public String getJobStats(@PathVariable int id){
             return "getting job stats for job: " + id;
+    }
+
+    private void validatePath(String pathStr, String type){
+        if (pathStr == null || pathStr.isBlank()){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path is blank: " + pathStr);
+        }
+        try{
+            Path path = Path.of(pathStr);
+            if(!Files.isDirectory(path)){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path does not exist: " + pathStr);
+            }
+        }
+        catch (InvalidPathException e){
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path is not formatted properly: " + pathStr);
+        }
     }
 
 
