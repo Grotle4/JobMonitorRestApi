@@ -12,6 +12,7 @@ import tools.jackson.databind.JsonNode;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -76,6 +77,24 @@ class JobIntegrationTests extends IntegrationTestSupport {
 
         assertEquals("COMPLETED_WITH_ERRORS", job.getStatus());
         assertEquals(0, entryRepository.count());
+    }
+
+    @Test
+    void failedBatchInsertSavesNothingTest() {
+        JobRecord job = jobRepository.save(new JobRecord());
+        EntryRecord good = entryFor(job, "[]");
+        EntryRecord tooLong = entryFor(job, "x".repeat(1000)); // column limit is 900
+
+        assertFalse(entryBatchRepository.batchInsert(List.of(good, tooLong)));
+        assertEquals(0, entryRepository.count());
+    }
+
+    private EntryRecord entryFor(JobRecord job, String rejectedReason) {
+        EntryRecord entry = new EntryRecord();
+        entry.setJob(job);
+        entry.setRejectedReason(rejectedReason);
+        entry.setProcessedAt(java.time.LocalDateTime.now());
+        return entry;
     }
 
     private JobRecord findJob(int jobId) {
