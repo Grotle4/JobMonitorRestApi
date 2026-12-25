@@ -2,26 +2,19 @@ package com.jobmonitor.jobmonitor.services;
 
 import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
+import com.jobmonitor.jobmonitor.dtos.JobStatsResponse;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import engine.BatchProcessingEngine;
-import org.apache.coyote.Response;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.web.servlet.function.EntityResponse;
 
-import java.lang.classfile.constantpool.LoadableConstantEntry;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class JobService {
@@ -146,6 +139,35 @@ public class JobService {
         response.setTotalEntries(job.getTotalEntries());
 
         return response;
+    }
+
+    public JobStatsResponse getJobStats(int jobId){
+        JobRecord job = jobRepository.findByJobId(jobId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Job not found: " + jobId
+                ));
+
+        int total = job.getTotalEntries();
+        double validPercentage = total == 0
+                ? 0.0
+                : Math.round(job.getValidEntries() * 10000.0 / total) / 100.0;
+
+        Long durationMillis = job.getTimeRan() == null || job.getTimeCompleted() == null
+                ? null
+                : Duration.between(job.getTimeRan(), job.getTimeCompleted()).toMillis();
+
+        return new JobStatsResponse(
+                job.getId(),
+                job.getStatus(),
+                job.getFilesProcessed(),
+                job.getRejectedEntries(),
+                total,
+                job.getValidEntries(),
+                job.getInvalidEntries(),
+                validPercentage,
+                durationMillis
+        );
     }
 
 }

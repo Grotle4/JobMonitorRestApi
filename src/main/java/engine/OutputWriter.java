@@ -10,12 +10,13 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 public class OutputWriter {
 
     private Instant timestamp = Instant.now();
-    private String filenameTimestamp = generateTimestamp(1);
+    private String filenameTimestamp = generateTimestamp(1) + "_" + UUID.randomUUID().toString().substring(0, 8);
     private String reportTimestamp = generateTimestamp(2);
 
     public void validateDirectories(Path output){
@@ -42,12 +43,12 @@ public class OutputWriter {
 
         try (BufferedWriter writer = Files.newBufferedWriter(passedCsv, StandardCharsets.UTF_8)){
             String[] header = {"Customer ID", "First Name", "Last Name", "Email", "Account Balance"};
-            writer.write(String.join(",", header));
+            writer.write(toCsvLine(header));
             writer.newLine();
             for (Row row:results.passedRows()){
                 String[] writtenRow = row.getRow();
 
-                writer.write(String.join(",", writtenRow));
+                writer.write(toCsvLine(writtenRow));
                 writer.newLine();
             }
         }
@@ -57,17 +58,14 @@ public class OutputWriter {
 
         try (BufferedWriter writer = Files.newBufferedWriter(failedCsv, StandardCharsets.UTF_8)){
             String[] header = {"Customer ID", "First Name", "Last Name", "Email", "Account Balance","Failure Reasons"};
-            writer.write(String.join(",", header));
+            writer.write(toCsvLine(header));
             writer.newLine();
             for (Row row:results.failedRows()){
-                String[] currentRow = row.getRow();
-                String[] failures = row.getFailureReasons().toArray(new String[0]);
+                // Always five data columns, then all the reasons in one column
+                String[] combined = Arrays.copyOf(fitToColumns(row.getRow(), 5), 6);
+                combined[5] = String.join("; ", row.getFailureReasons());
 
-
-                String[] combined = Stream.concat(Arrays.stream(currentRow), Arrays.stream(failures))
-                                .toArray(String[]::new);
-
-                writer.write(String.join(",", combined));
+                writer.write(toCsvLine(combined));
                 writer.newLine();
             }
         }
@@ -82,12 +80,12 @@ public class OutputWriter {
             Path invalidFilesCsv = Path.of(String.valueOf(invalid), "InvalidFiles_" + filenameTimestamp + ".csv");
             try (BufferedWriter writer = Files.newBufferedWriter(invalidFilesCsv, StandardCharsets.UTF_8)) {
                 String[] header = {"Filename", "Failure Reasons"};
-                writer.write(String.join(",", header));
+                writer.write(toCsvLine(header));
                 writer.newLine();
                 for (Entry entry:entries) {
                     String[] csvRow = {entry.getOriginalFile().toString(), entry.getHeaderFailureReason()};
 
-                    writer.write(String.join(",", csvRow));
+                    writer.write(toCsvLine(csvRow));
                     writer.newLine();
                 }
             }
@@ -95,6 +93,34 @@ public class OutputWriter {
                 e.printStackTrace();
             }
         }
+    }
+
+    // Pads short rows; keeps any extra values together in the last column
+    private static String[] fitToColumns(String[] row, int columns){
+        String[] fitted = Arrays.copyOf(row, columns);
+        for (int i = row.length; i < columns; i++){
+            fitted[i] = "";
+        }
+        if (row.length > columns){
+            fitted[columns - 1] = String.join("|", Arrays.copyOfRange(row, columns - 1, row.length));
+        }
+        return fitted;
+    }
+
+    private static String toCsvLine(String[] values){
+        return Arrays.stream(values)
+                .map(OutputWriter::escapeCsv)
+                .collect(Collectors.joining(","));
+    }
+
+    private static String escapeCsv(String value){
+        if (value == null){
+            return "";
+        }
+        if (value.contains(",") || value.contains("\"") || value.contains("\n") || value.contains("\r")){
+            return "\"" + value.replace("\"", "\"\"") + "\"";
+        }
+        return value;
     }
 
     public enum Status {

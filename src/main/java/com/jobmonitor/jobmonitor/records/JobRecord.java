@@ -1,13 +1,9 @@
 package com.jobmonitor.jobmonitor.records;
 
 import jakarta.persistence.*;
-import org.springframework.cglib.core.Local;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 
 @Entity
@@ -62,6 +58,10 @@ public class JobRecord {
         this.timeCompleted = timeCompleted;
     }
 
+
+    public int getFilesProcessed() {
+        return filesProcessed;
+    }
 
     public int getId() {
         return jobId;

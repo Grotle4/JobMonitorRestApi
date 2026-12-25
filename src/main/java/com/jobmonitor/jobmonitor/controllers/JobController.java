@@ -2,13 +2,12 @@ package com.jobmonitor.jobmonitor.controllers;
 
 import com.jobmonitor.jobmonitor.dtos.JobRequest;
 import com.jobmonitor.jobmonitor.dtos.JobResponse;
+import com.jobmonitor.jobmonitor.dtos.JobStatsResponse;
 import com.jobmonitor.jobmonitor.records.EntryRecord;
-import com.jobmonitor.jobmonitor.records.JobRecord;
-import com.jobmonitor.jobmonitor.repositories.EntryRepository;
-import com.jobmonitor.jobmonitor.repositories.JobRepository;
 import com.jobmonitor.jobmonitor.services.EntryService;
 import com.jobmonitor.jobmonitor.services.JobService;
 import engine.Row;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
@@ -16,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
@@ -30,14 +30,13 @@ public class JobController {
     private final JobService jobService;
     private final EntryService entryService;
 
-    public JobController(JobService jobService, EntryService entryService){
+    private final String allowedBaseDir;
+
+    public JobController(JobService jobService, EntryService entryService,
+                         @Value("${jobmonitor.allowed-base-dir:}") String allowedBaseDir){
+        this.allowedBaseDir = allowedBaseDir;
         this.jobService = jobService;
         this.entryService = entryService;
-    }
-
-    @RequestMapping("/**")
-    public String catchAll(){
-        return "not a valid endpoint";
     }
 
     @PostMapping
@@ -78,8 +77,8 @@ public class JobController {
     }
 
     @GetMapping("/{id}/stats")
-        public String getJobStats(@PathVariable int id){
-            return "getting job stats for job: " + id;
+    public JobStatsResponse getJobStats(@PathVariable int id){
+        return jobService.getJobStats(id);
     }
 
     private void validatePath(String pathStr, String type){
@@ -91,11 +90,25 @@ public class JobController {
             if(!Files.isDirectory(path)){
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path does not exist: " + pathStr);
             }
+            if (!isAllowed(path)){
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path is outside the allowed directory: " + pathStr);
+            }
         }
         catch (InvalidPathException e){
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid " + type + " path. Path is not formatted properly: " + pathStr);
         }
     }
 
-
+    // toRealPath resolves ".." and symlinks before comparing
+    private boolean isAllowed(Path path){
+        if (allowedBaseDir.isBlank()){
+            return true;
+        }
+        try{
+            return path.toRealPath().startsWith(Path.of(allowedBaseDir).toRealPath());
+        }
+        catch (IOException e){
+            return false;
+        }
+    }
 }

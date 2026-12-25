@@ -1,13 +1,12 @@
 package com.jobmonitor.jobmonitor.controllers;
 
 import com.jobmonitor.jobmonitor.dtos.EntryResponse;
-import com.jobmonitor.jobmonitor.dtos.JobResponse;
+import com.jobmonitor.jobmonitor.dtos.JobStatsResponse;
 import com.jobmonitor.jobmonitor.services.EntryService;
+import com.jobmonitor.jobmonitor.services.JobService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.servlet.function.EntityResponse;
 
 @RestController
 @RequestMapping("/api/jobs/{jobId}/entries")
@@ -15,13 +14,11 @@ public class EntryController {
 
     private final EntryService entryService;
 
-    public EntryController(EntryService entryService){
-        this.entryService = entryService;
-    }
+    private final JobService jobService;
 
-    @RequestMapping("/**")
-    public String catchAll(){
-        return "not a valid endpoint";
+    public EntryController(EntryService entryService, JobService jobService){
+        this.jobService = jobService;
+        this.entryService = entryService;
     }
 
     @GetMapping("/valid")
@@ -40,7 +37,7 @@ public class EntryController {
     }
 
     @GetMapping("/stats")
-    public String getJobStats(@PathVariable int jobId){
-        return "getting job stats for job: " + jobId;
+    public JobStatsResponse getJobStats(@PathVariable int jobId){
+        return jobService.getJobStats(jobId);
     }
 }
