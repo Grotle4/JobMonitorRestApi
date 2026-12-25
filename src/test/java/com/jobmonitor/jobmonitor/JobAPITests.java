@@ -104,4 +104,30 @@ class JobAPITests extends IntegrationTestSupport {
 
         assertEquals(0, jobRepository.count());
     }
+
+    @Test
+    void jobStatsTest() throws Exception {
+        int jobId = createJobAndGetId();
+
+        for (String path : List.of("/api/jobs/" + jobId + "/stats",
+                                   "/api/jobs/" + jobId + "/entries/stats")) {
+            mockMvc.perform(get(path))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.jobId").value(jobId))
+                    .andExpect(jsonPath("$.filesProcessed").value(1))
+                    .andExpect(jsonPath("$.totalEntries").value(TOTAL_ENTRIES))
+                    .andExpect(jsonPath("$.validPercentage").value(8.33));
+        }
+
+        mockMvc.perform(get("/api/jobs/999999/stats"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void unknownPathsReturnNotFoundTest() throws Exception {
+        mockMvc.perform(get("/api/jobs/1/nope"))
+                .andExpect(status().isNotFound());
+        mockMvc.perform(get("/api/entries/nope/nope"))
+                .andExpect(status().isNotFound());
+    }
 }
