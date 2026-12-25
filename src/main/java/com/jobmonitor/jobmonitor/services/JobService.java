@@ -89,20 +89,23 @@ public class JobService {
         return response;
     }
 
-    public void jobComplete(int jobId, boolean successful){
+    public JobResponse jobComplete(JobResponse job, boolean successful){
         LocalDateTime completedTime = LocalDateTime.now();
-        JobRecord recoveredJob = jobRepository.findByJobId(jobId)
+        JobRecord recoveredJob = jobRepository.findByJobId(job.getJobId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
         recoveredJob.setTimeCompleted(completedTime);
         if (successful){
             recoveredJob.setStatus("COMPLETED");
+            job.setStatus("COMPLETED");
         }
         else{
             recoveredJob.setStatus("COMPLETED_WITH_ERRORS");
+            job.setStatus("COMPLETED_WITH_ERRORS");
         }
 
         jobRepository.save(recoveredJob);
+        return job;
     }
 
     public Page<JobResponse> getAllJobs(Pageable pageable){

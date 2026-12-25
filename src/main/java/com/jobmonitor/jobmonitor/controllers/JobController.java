@@ -56,13 +56,13 @@ public class JobController {
 
         boolean entriesComplete = entryService.insertEntries(entries);
 
-        jobService.jobComplete(response.getJobId(), entriesComplete);
-        response.setTimeCompleted(LocalDateTime.now());
+        JobResponse completedResponse = jobService.jobComplete(response, entriesComplete);
+        completedResponse.setTimeCompleted(LocalDateTime.now());
 
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(response);
+                .body(completedResponse);
 
     }
 

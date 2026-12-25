@@ -1,5 +1,6 @@
 package com.jobmonitor.jobmonitor.dtos;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import engine.BatchProcessingEngine;
@@ -77,6 +78,7 @@ public class JobResponse {
         this.allFiles.addAll(failed);
     }
 
+    @JsonIgnore
     public JobRecord getJob(){
         return job;
     }
@@ -113,6 +115,7 @@ public class JobResponse {
         return timeCompleted;
     }
 
+    @JsonIgnore
     public List<Row> getAllFiles(){
         return allFiles;
     }

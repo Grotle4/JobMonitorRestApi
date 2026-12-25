@@ -1,89 +1,49 @@
 package com.jobmonitor.jobmonitor;
 
-import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
-import com.jobmonitor.jobmonitor.repositories.JobRepository;
-import jakarta.transaction.Transactional;
-import org.junit.jupiter.api.MediaType;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.ResultMatcher;
-import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.ObjectMapper;
 
-import javax.print.attribute.standard.Media;
-
-import java.io.UnsupportedEncodingException;
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@SpringBootTest
-@AutoConfigureMockMvc
-@ActiveProfiles("test")
-@Transactional
-class JobAPITests {
-
-    @Autowired
-    private JobRepository jobRepository;
-
-    @Autowired
-    private MockMvc mockMvc;
-
-    @Autowired
-    private ObjectMapper objectMapper;
+class JobAPITests extends IntegrationTestSupport {
 
     @Test
-    void createJobTest() throws Exception{
-        mockMvc.perform(post("/api/jobs")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content("{}"))
+    void createJobTest() throws Exception {
+        postJob(inputDir.toString(), outputDir.toString())
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.jobId").isNumber())
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.totalEntries").value(0))
-                .andExpect(jsonPath("$.validEntries").value(0))
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.totalEntries").value(TOTAL_ENTRIES))
+                .andExpect(jsonPath("$.validEntries").value(VALID_ENTRIES))
+                .andExpect(jsonPath("$.invalidEntries").value(INVALID_ENTRIES))
                 .andExpect(jsonPath("$.rejectedEntries").value(0))
-                .andExpect(jsonPath("$.timeStarted").isEmpty())
-                .andExpect(jsonPath("$.timeCompleted").isEmpty());
+                .andExpect(jsonPath("$.timeStarted").isNotEmpty())
+                .andExpect(jsonPath("$.timeCompleted").isNotEmpty());
     }
 
     @Test
-    void retrieveJobTest() throws Exception{
-        MvcResult result = mockMvc.perform(post("/api/jobs")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content("{}"))
-                .andExpect(status().isCreated())
-                .andReturn();
-
-        String response = result.getResponse().getContentAsString();
-        JsonNode json = objectMapper.readTree(response);
-
-        int jobId = json.get("jobId").asInt();
+    void retrieveJobTest() throws Exception {
+        int jobId = createJobAndGetId();
 
         mockMvc.perform(get("/api/jobs/" + jobId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.jobId").value(jobId))
-                .andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.totalEntries").value(0));
+                .andExpect(jsonPath("$.status").value("COMPLETED"))
+                .andExpect(jsonPath("$.totalEntries").value(TOTAL_ENTRIES))
+                .andExpect(jsonPath("$.validEntries").value(VALID_ENTRIES))
+                .andExpect(jsonPath("$.invalidEntries").value(INVALID_ENTRIES));
     }
 
     @Test
-    void retrieveAllJobsTest() throws Exception{
+    void retrieveAllJobsTest() throws Exception {
         for (int i = 0; i < 3; i++) {
-            mockMvc.perform(post("/api/jobs")
-                            .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                            .content("{}"))
-                    .andExpect(status().isCreated());
+            createJob();
         }
 
         mockMvc.perform(get("/api/jobs?page=0&size=2"))
@@ -98,12 +58,9 @@ class JobAPITests {
     @Test
     void retrieveSecondPageOfJobsTest() throws Exception {
         for (int i = 0; i < 3; i++) {
-            mockMvc.perform(post("/api/jobs")
-                            .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                            .content("{}"))
-                    .andExpect(status().isCreated());
+            createJob();
         }
-        
+
         mockMvc.perform(get("/api/jobs?page=1&size=2"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content.length()").value(1))
@@ -113,26 +70,38 @@ class JobAPITests {
     }
 
     @Test
-    void nonexistentJobsTest() throws Exception{
+    void nonexistentJobsTest() throws Exception {
         mockMvc.perform(get("/api/jobs/999999"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.message").value("Job not found: 999999"));
     }
 
     @Test
-    void databasePersistenceTest() throws Exception{
-        mockMvc.perform(post("/api/jobs")
-                        .contentType(String.valueOf(MediaType.APPLICATION_JSON))
-                        .content("{}"))
-                .andExpect(status().isCreated());
+    void databasePersistenceTest() throws Exception {
+        createJob();
 
         List<JobRecord> jobs = jobRepository.findAll();
 
         assertEquals(1, jobs.size());
-        assertEquals("PENDING", jobs.getFirst().getStatus());
-        assertEquals(0, jobs.getFirst().getTotalEntries());
+        assertEquals("COMPLETED", jobs.getFirst().getStatus());
+        assertEquals(TOTAL_ENTRIES, jobs.getFirst().getTotalEntries());
     }
 
+    @Test
+    void blankInputDirectoryIsRejectedTest() throws Exception {
+        postJob("", outputDir.toString())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("Invalid input path")));
 
+        assertEquals(0, jobRepository.count());
+    }
 
+    @Test
+    void missingOutputDirectoryIsRejectedTest() throws Exception {
+        postJob(inputDir.toString(), tempDir.resolve("does-not-exist").toString())
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.message").value(containsString("Invalid output path")));
 
+        assertEquals(0, jobRepository.count());
+    }
 }
