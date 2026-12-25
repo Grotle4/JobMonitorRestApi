@@ -27,7 +27,7 @@ class SecurityTests extends IntegrationTestSupport {
 
     @Test
     void requestWithKeyIsAcceptedTest() throws Exception {
-        mockMvc.perform(get("/api/jobs").header("X-API-Key", "test-key"))
+        mockMvc.perform(get("/api/jobs").header("API-Key", "test-key"))
                 .andExpect(status().isOk());
     }
 
@@ -38,7 +38,7 @@ class SecurityTests extends IntegrationTestSupport {
                 "outputDirectory", outputDir.toString()));
 
         mockMvc.perform(post("/api/jobs")
-                        .header("X-API-Key", "test-key")
+                        .header("API-Key", "test-key")
                         .contentType("application/json")
                         .content(body))
                 .andExpect(status().isBadRequest())
