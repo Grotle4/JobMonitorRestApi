@@ -67,15 +67,15 @@ public class JobService {
 
         JobResponse response = new JobResponse();
 
-        response.setJobId(savedJob.getId());
-        response.setStatus(savedJob.getStatus());
-        response.setTimeStarted(savedJob.getTimeRan());
-        response.setTimeCompleted(savedJob.getTimeCompleted());
-        response.setRejectedEntries(savedJob.getRejectedEntries());
-        response.setValidEntries(savedJob.getValidEntries());
-        response.setInvalidEntries(savedJob.getInvalidEntries());
-        response.setRejectedEntries(savedJob.getRejectedEntries());
-        response.setTotalEntries(savedJob.getTotalEntries());
+        response.setJobId(recoveredJob.getId());
+        response.setStatus(recoveredJob.getStatus());
+        response.setTimeStarted(recoveredJob.getTimeRan());
+        response.setTimeCompleted(recoveredJob.getTimeCompleted());
+        response.setRejectedEntries(recoveredJob.getRejectedEntries());
+        response.setValidEntries(recoveredJob.getValidEntries());
+        response.setInvalidEntries(recoveredJob.getInvalidEntries());
+        response.setRejectedEntries(recoveredJob.getRejectedEntries());
+        response.setTotalEntries(recoveredJob.getTotalEntries());
         response.setJob(job);
         response.setAllFiles(summary.passedRows(), summary.failedRows());
 
