@@ -16,6 +16,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.Objects;
 
 @Service
 public class JobService {
@@ -63,12 +64,16 @@ public class JobService {
         }
 
         int id = savedJob.getId();
+        String status = savedJob.getStatus();
 
         LocalDateTime completedTime = LocalDateTime.now();
 
         JobRecord recoveredJob = jobRepository.findByJobId(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-        
+
+        recoveredJob.setStatus(status);
+
+
         try {
             recoveredJob.setFilesProcessed(summary.filesProcessed());
             recoveredJob.setTotalRecords(summary.totalEntries());
