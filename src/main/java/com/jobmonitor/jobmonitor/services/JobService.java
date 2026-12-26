@@ -20,9 +20,11 @@ import java.time.LocalDateTime;
 public class JobService {
 
     private final JobRepository jobRepository;
+    private final ProcessingService processingService;
 
-    public JobService(JobRepository repository){
+    public JobService(JobRepository repository, ProcessingService processingService){
         this.jobRepository = repository;
+        this.processingService = processingService;
     }
 
 
@@ -31,23 +33,33 @@ public class JobService {
         JobRecord job = new JobRecord();
 
         job.setStatus("PENDING");
+        job.setTotalRecords(0);
+        job.setValidRecords(0);
+        job.setInvalidRecords(0);
+        job.setRejectedEntries(0);
+        job.setFilesProcessed(0);
+        job.setTimeRan(LocalDateTime.now());
+
+
+        BatchProcessingEngine.ProcessingSummary summary = null;
+
+        try {
+            summary = processingService.processJob(
+                    Path.of(request.getInputDirectory()),
+                    Path.of(request.getOutputDirectory()));
+        }
+        catch (Exception e){
+            job.setStatus("ERROR");
+        }
 
         JobRecord savedJob = jobRepository.save(job);
         int id = savedJob.getId();
-
-        ProcessingService processingService = new ProcessingService();
-        job.setTimeRan(LocalDateTime.now());
-
-        BatchProcessingEngine.ProcessingSummary summary = processingService.processJob(
-                Path.of(request.getInputDirectory()),
-                Path.of(request.getOutputDirectory()));
-
 
         LocalDateTime completedTime = LocalDateTime.now();
 
         JobRecord recoveredJob = jobRepository.findByJobId(id)
                 .orElseThrow(() -> new RuntimeException("User not found"));
-
+        
         try {
             recoveredJob.setFilesProcessed(summary.filesProcessed());
             recoveredJob.setTotalRecords(summary.totalEntries());
