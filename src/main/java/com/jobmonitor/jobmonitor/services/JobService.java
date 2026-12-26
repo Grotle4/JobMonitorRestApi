@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 
 @Service
 public class JobService {
@@ -41,7 +42,16 @@ public class JobService {
         job.setTimeRan(LocalDateTime.now());
 
 
-        BatchProcessingEngine.ProcessingSummary summary = null;
+        BatchProcessingEngine.ProcessingSummary summary = new BatchProcessingEngine.ProcessingSummary(
+                0,
+                0,
+                0,
+                0,
+                new ArrayList<>(),
+                new ArrayList<>(),
+                new ArrayList<>()
+        );
+        JobRecord savedJob = jobRepository.save(job);
 
         try {
             summary = processingService.processJob(
@@ -49,10 +59,9 @@ public class JobService {
                     Path.of(request.getOutputDirectory()));
         }
         catch (Exception e){
-            job.setStatus("ERROR");
+            savedJob.setStatus("ERROR");
         }
 
-        JobRecord savedJob = jobRepository.save(job);
         int id = savedJob.getId();
 
         LocalDateTime completedTime = LocalDateTime.now();
