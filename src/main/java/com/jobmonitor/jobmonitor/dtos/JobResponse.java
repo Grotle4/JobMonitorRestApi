@@ -3,15 +3,9 @@ package com.jobmonitor.jobmonitor.dtos;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.jobmonitor.jobmonitor.records.JobRecord;
-import engine.BatchProcessingEngine;
-import org.springframework.cglib.core.Local;
-
-import java.time.Instant;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import engine.Row;
 
 

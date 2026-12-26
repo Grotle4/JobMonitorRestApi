@@ -1,6 +1,5 @@
 package com.jobmonitor.jobmonitor.services;
 
-import org.hibernate.engine.jdbc.batch.spi.Batch;
 import org.springframework.stereotype.Service;
 import engine.BatchProcessingEngine;
 

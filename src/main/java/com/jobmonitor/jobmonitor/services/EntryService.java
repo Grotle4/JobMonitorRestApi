@@ -1,19 +1,14 @@
 package com.jobmonitor.jobmonitor.services;
 
-import com.jobmonitor.jobmonitor.dtos.EntryRequest;
 import com.jobmonitor.jobmonitor.dtos.EntryResponse;
-import com.jobmonitor.jobmonitor.dtos.JobRequest;
-import com.jobmonitor.jobmonitor.dtos.JobResponse;
 import com.jobmonitor.jobmonitor.records.EntryRecord;
 import com.jobmonitor.jobmonitor.records.JobRecord;
 import com.jobmonitor.jobmonitor.repositories.EntryBatchRepository;
 import com.jobmonitor.jobmonitor.repositories.EntryRepository;
 import engine.Row;
-import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
-import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 

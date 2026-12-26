@@ -1,10 +1,8 @@
 package com.jobmonitor.jobmonitor.dtos;
 
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import org.springframework.cglib.core.Local;
 
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 
 @JsonPropertyOrder({
         "entryId",

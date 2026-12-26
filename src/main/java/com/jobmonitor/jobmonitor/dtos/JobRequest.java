@@ -5,9 +5,6 @@ public class JobRequest {
     private String inputDirectory;
     private String outputDirectory;
 
-    public String getSourceFile(){
-        return sourceFile;
-    }
     public String getInputDirectory(){
         return inputDirectory;
     }
@@ -15,9 +12,6 @@ public class JobRequest {
         return outputDirectory;
     }
 
-    public void setSourceFile(String sourceFile){
-        this.sourceFile = sourceFile;
-    }
     public void setInputDirectory(String inputDirectory){
         this.inputDirectory = inputDirectory;
     }

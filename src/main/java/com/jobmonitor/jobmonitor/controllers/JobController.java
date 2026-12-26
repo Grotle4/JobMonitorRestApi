@@ -99,7 +99,6 @@ public class JobController {
         }
     }
 
-    // toRealPath resolves ".." and symlinks before comparing
     private boolean isAllowed(Path path){
         if (allowedBaseDir.isBlank()){
             return true;

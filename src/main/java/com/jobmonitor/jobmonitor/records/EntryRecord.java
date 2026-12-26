@@ -3,10 +3,7 @@ package com.jobmonitor.jobmonitor.records;
 
 import jakarta.persistence.*;
 
-import javax.print.DocFlavor;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
-import java.util.Date;
 
 @Entity
 @Table(name = "entries")
