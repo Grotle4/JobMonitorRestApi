@@ -20,7 +20,7 @@ public class JobRecord {
     private int totalEntries;
     private int validEntries;
     private int invalidEntries;
-    private int rejectedEntries;
+    private int rejectedFiles;
     private int filesProcessed;
 
     @OneToMany(mappedBy = "job")
@@ -42,8 +42,8 @@ public class JobRecord {
         this.invalidEntries = failed;
     }
 
-    public void setRejectedEntries(int rejected) {
-        this.rejectedEntries = rejected;
+    public void setRejectedFiles(int rejected) {
+        this.rejectedFiles = rejected;
     }
 
     public void setFilesProcessed(int files) {
@@ -85,8 +85,8 @@ public class JobRecord {
     public int getInvalidEntries() {
         return invalidEntries;
     }
-    public int getRejectedEntries() {
-        return rejectedEntries;
+    public int getRejectedFiles() {
+        return rejectedFiles;
     }
 
 

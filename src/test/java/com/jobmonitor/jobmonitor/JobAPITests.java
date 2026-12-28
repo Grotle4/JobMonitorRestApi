@@ -22,7 +22,7 @@ class JobAPITests extends IntegrationTestSupport {
                 .andExpect(jsonPath("$.totalEntries").value(TOTAL_ENTRIES))
                 .andExpect(jsonPath("$.validEntries").value(VALID_ENTRIES))
                 .andExpect(jsonPath("$.invalidEntries").value(INVALID_ENTRIES))
-                .andExpect(jsonPath("$.rejectedEntries").value(0))
+                .andExpect(jsonPath("$.rejectedFiles").value(0))
                 .andExpect(jsonPath("$.timeStarted").isNotEmpty())
                 .andExpect(jsonPath("$.timeCompleted").isNotEmpty());
     }

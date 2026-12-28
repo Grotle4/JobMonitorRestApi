@@ -16,7 +16,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Objects;
 
 @Service
 public class JobService {
@@ -38,7 +37,7 @@ public class JobService {
         job.setTotalRecords(0);
         job.setValidRecords(0);
         job.setInvalidRecords(0);
-        job.setRejectedEntries(0);
+        job.setRejectedFiles(0);
         job.setFilesProcessed(0);
         job.setTimeRan(LocalDateTime.now());
 
@@ -79,13 +78,13 @@ public class JobService {
             recoveredJob.setTotalRecords(summary.totalEntries());
             recoveredJob.setValidRecords(summary.validEntries());
             recoveredJob.setInvalidRecords(summary.invalidEntries());
-            recoveredJob.setRejectedEntries(summary.rejectedEntries().size());
+            recoveredJob.setRejectedFiles(summary.rejectedEntries().size());
         }
         catch (Exception e){
             recoveredJob.setTotalRecords(0);
             recoveredJob.setValidRecords(0);
             recoveredJob.setInvalidRecords(0);
-            recoveredJob.setRejectedEntries(0);
+            recoveredJob.setRejectedFiles(0);
             recoveredJob.setTimeCompleted(completedTime);
             recoveredJob.setStatus("ERROR");
          }
@@ -97,10 +96,10 @@ public class JobService {
         response.setStatus(recoveredJob.getStatus());
         response.setTimeStarted(recoveredJob.getTimeRan());
         response.setTimeCompleted(recoveredJob.getTimeCompleted());
-        response.setRejectedEntries(recoveredJob.getRejectedEntries());
+        response.setRejectedFiles(recoveredJob.getRejectedFiles());
         response.setValidEntries(recoveredJob.getValidEntries());
         response.setInvalidEntries(recoveredJob.getInvalidEntries());
-        response.setRejectedEntries(recoveredJob.getRejectedEntries());
+        response.setRejectedFiles(recoveredJob.getRejectedFiles());
         response.setTotalEntries(recoveredJob.getTotalEntries());
         response.setJob(job);
         response.setAllFiles(summary.passedRows(), summary.failedRows());
@@ -137,7 +136,7 @@ public class JobService {
             response.setStatus(job.getStatus());
             response.setTimeStarted(job.getTimeRan());
             response.setTimeCompleted(job.getTimeCompleted());
-            response.setRejectedEntries(job.getRejectedEntries());
+            response.setRejectedFiles(job.getRejectedFiles());
             response.setValidEntries(job.getValidEntries());
             response.setInvalidEntries(job.getInvalidEntries());
             response.setTotalEntries(job.getTotalEntries());
@@ -159,7 +158,7 @@ public class JobService {
         response.setStatus(job.getStatus());
         response.setTimeStarted(job.getTimeRan());
         response.setTimeCompleted(job.getTimeCompleted());
-        response.setRejectedEntries(job.getRejectedEntries());
+        response.setRejectedFiles(job.getRejectedFiles());
         response.setValidEntries(job.getValidEntries());
         response.setInvalidEntries(job.getInvalidEntries());
         response.setTotalEntries(job.getTotalEntries());
@@ -187,7 +186,7 @@ public class JobService {
                 job.getId(),
                 job.getStatus(),
                 job.getFilesProcessed(),
-                job.getRejectedEntries(),
+                job.getRejectedFiles(),
                 total,
                 job.getValidEntries(),
                 job.getInvalidEntries(),

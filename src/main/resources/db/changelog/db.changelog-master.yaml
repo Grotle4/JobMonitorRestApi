@@ -1,0 +1,106 @@
+databaseChangeLog:
+  - property:
+      name: timestamp.type
+      value: datetime2(6)
+      dbms: mssql
+  - property:
+      name: timestamp.type
+      value: datetime(6)
+
+  - changeSet:
+      id: 1-create-jobs
+      author: jobmonitor
+      changes:
+        - createTable:
+            tableName: jobs
+            columns:
+              - column:
+                  name: job_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_jobs
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(255)
+              - column:
+                  name: files_processed
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rejected_files
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: time_ran
+                  type: ${timestamp.type}
+              - column:
+                  name: time_completed
+                  type: ${timestamp.type}
+              - column:
+                  name: total_entries
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: valid_entries
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: invalid_entries
+                  type: int
+                  constraints:
+                    nullable: false
+
+  - changeSet:
+      id: 2-create-entries
+      author: jobmonitor
+      changes:
+        - createTable:
+            tableName: entries
+            columns:
+              - column:
+                  name: entry_id
+                  type: int
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    primaryKeyName: pk_entries
+                    nullable: false
+              - column:
+                  name: job_id
+                  type: int
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_entries_job
+                    references: jobs(job_id)
+              - column:
+                  name: customer_id
+                  type: int
+                  constraints:
+                    nullable: false
+              - column:
+                  name: source_file
+                  type: varchar(255)
+              - column:
+                  name: validity
+                  type: boolean
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rejected_reason
+                  type: varchar(900)
+              - column:
+                  name: processed_at
+                  type: ${timestamp.type}
+        - createIndex:
+            tableName: entries
+            indexName: idx_entries_job_id
+            columns:
+              - column:
+                  name: job_id

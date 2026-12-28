@@ -52,7 +52,7 @@ class JobIntegrationTests extends IntegrationTestSupport {
         JsonNode response = createJob();
         JobRecord job = findJob(response.get("jobId").asInt());
 
-        assertEquals(2, job.getRejectedEntries());
+        assertEquals(2, job.getRejectedFiles());
         assertEquals(TOTAL_ENTRIES, job.getTotalEntries()); // only the good file contributes rows
         assertEquals("COMPLETED", job.getStatus());
         assertHasFile(outputDir.resolve("invalid"));

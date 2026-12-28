@@ -26,7 +26,7 @@ public class JobResponse {
     private int totalEntries;
     private int validEntries;
     private int invalidEntries;
-    private int rejectedEntries;
+    private int rejectedFiles;
     private LocalDateTime timeStarted;
     private LocalDateTime timeCompleted;
     private List<Row> allFiles = new ArrayList<>();
@@ -55,8 +55,8 @@ public class JobResponse {
         this.invalidEntries = invalidEntries;
     }
 
-    public void setRejectedEntries(Integer rejectedEntries){
-        this.rejectedEntries = rejectedEntries;
+    public void setRejectedFiles(Integer rejectedFiles){
+        this.rejectedFiles = rejectedFiles;
     }
 
     public void setTimeStarted(LocalDateTime timeStarted){
@@ -97,8 +97,8 @@ public class JobResponse {
         return invalidEntries;
     }
 
-    public Integer getRejectedEntries(){
-        return rejectedEntries;
+    public Integer getRejectedFiles(){
+        return rejectedFiles;
     }
 
     public LocalDateTime getTimeStarted(){
