@@ -130,6 +130,13 @@ public class EntryService {
     public Page<EntryResponse> getAllEntriesInJobId(int jobId, Pageable pageable){
         Page<EntryRecord> entries = entryRepository.findByJob_JobId(jobId, pageable);
 
+        if (entries.isEmpty()){
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Job not found: " + jobId
+            );
+        }
+
         return entries.map(entry -> {
             EntryResponse response = new EntryResponse();
 
